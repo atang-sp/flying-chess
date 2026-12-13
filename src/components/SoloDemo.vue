@@ -34,7 +34,10 @@
 
   const TRACK_LENGTH = 8
   const FINISH_INDEX = TRACK_LENGTH - 1
-  const PUNISHMENT_INDEXES = [2, 4, 6] as const
+  // 除了起点和终点，每一格都是惩罚格。
+  // 之前只在 2/4/6 放惩罚，结果存在“掷出 3 再掷出 4 直接冲线”的路径，
+  // 能让玩家走完试玩却一次惩罚也没看到 —— 那这个试玩就白做了。
+  const PUNISHMENT_INDEXES = [1, 2, 3, 4, 5, 6] as const
   const DICE_SETTLE_MS = 1200
   const STEP_MS = 240
 
