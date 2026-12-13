@@ -1,0 +1,215 @@
+{
+  "punishmentConfig": {
+    "tools": {
+      "Mano": {
+        "intensity": 2,
+        "ratio": 8,
+        "name": "Mano"
+      },
+      "Regla": {
+        "intensity": 3,
+        "ratio": 8,
+        "name": "Regla"
+      },
+      "Tabla de madera": {
+        "intensity": 5,
+        "ratio": 8,
+        "name": "Tabla de madera"
+      },
+      "Vara de bambú": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "Vara de bambú"
+      },
+      "Palmeta": {
+        "intensity": 5,
+        "ratio": 8,
+        "name": "Palmeta"
+      },
+      "Azote rojo": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "Azote rojo"
+      },
+      "Azote verde": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "Azote verde"
+      },
+      "Barra de silicona": {
+        "intensity": 9,
+        "ratio": 6,
+        "name": "Barra de silicona"
+      },
+      "Cable": {
+        "intensity": 9,
+        "ratio": 8,
+        "name": "Cable"
+      },
+      "Cepillo de pelo": {
+        "intensity": 5,
+        "ratio": 8,
+        "name": "Cepillo de pelo"
+      },
+      "Fusta de cuero": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "Fusta de cuero"
+      },
+      "Placa acrílica": {
+        "intensity": 7,
+        "ratio": 6,
+        "name": "Placa acrílica"
+      }
+    },
+    "bodyParts": {
+      "Trasero": {
+        "sensitivity": 10,
+        "ratio": 80,
+        "name": "Trasero"
+      },
+      "Espalda": {
+        "sensitivity": 7,
+        "ratio": 5,
+        "name": "Espalda"
+      },
+      "Muslos": {
+        "sensitivity": 5,
+        "ratio": 5,
+        "name": "Muslos"
+      },
+      "Hendidura": {
+        "sensitivity": 2,
+        "ratio": 5,
+        "name": "Hendidura"
+      },
+      "Palmas": {
+        "sensitivity": 2,
+        "ratio": 5,
+        "name": "Palmas"
+      }
+    },
+    "positions": {
+      "De pie": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Trasero", "Espalda", "Muslos", "Hendidura", "Palmas"],
+        "name": "De pie"
+      },
+      "Apoyado en pared": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Trasero", "Espalda", "Muslos", "Hendidura"],
+        "name": "Apoyado en pared"
+      },
+      "Sobre la mesa": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Trasero", "Espalda", "Muslos", "Hendidura"],
+        "name": "Sobre la mesa"
+      },
+      "Sujetando rodillas": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Trasero", "Muslos", "Hendidura"],
+        "name": "Sujetando rodillas"
+      },
+      "A gatas": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Trasero", "Espalda", "Muslos", "Hendidura"],
+        "name": "A gatas"
+      }
+    },
+    "minStrikes": 10,
+    "maxStrikes": 30,
+    "step": 5,
+    "maxTakeoffFailures": 5,
+    "doublePunishmentChance": 20
+  },
+  "standardTraps": [
+    {
+      "name": "Trampa de exposición",
+      "description": "Exponer el trasero por 5 minutos"
+    },
+    {
+      "name": "Trampa de castigo",
+      "description": "El jugador anterior te castiga con cualquier herramienta. Debes pedirlo en voz alta."
+    }
+  ],
+  "partyTraps": [
+    {
+      "name": "Trampa de exposición",
+      "description": "Exponer el trasero por 5 minutos",
+      "trapVariant": "text"
+    },
+    {
+      "name": "Trampa de ruego",
+      "description": "Pedir el castigo en voz alta",
+      "trapVariant": "text"
+    },
+    {
+      "name": "Trampa grupal",
+      "description": "El que activó la trampa da 3 palmadas a todos",
+      "trapVariant": "all_players"
+    },
+    {
+      "name": "Prueba de reflejos",
+      "description": "El más rápido se libra de un castigo",
+      "trapVariant": "mini_game_reaction"
+    },
+    {
+      "name": "Memoria",
+      "description": "Recuerda las 3 cartas. Si fallas, doble castigo",
+      "trapVariant": "mini_game_memory"
+    }
+  ],
+  "partyQaQuestions": {
+    "warmup": [
+      "¿Cuál es tu palabra de seguridad?",
+      "¿Cuál es tu herramienta favorita?",
+      "¿Cuándo conociste el SP?",
+      "¿Haces ruido al ser castigado?",
+      "¿Qué duele más, la anticipación o el golpe?",
+      "¿Límite de intensidad?",
+      "¿Posición que deseas probar?",
+      "¿Ansiedad de espera o dolor?"
+    ],
+    "heating": [
+      "Describe tu castigo más memorable",
+      "¿Qué no aceptarías jamás?",
+      "¿Has llorado en una sesión?",
+      "¿Has sido castigado de pie o de rodillas?",
+      "¿Cuánto aftercare necesitas?",
+      "¿Has pensado en usar tu palabra de seguridad?",
+      "¿Son necesarios los regaños previos?"
+    ],
+    "finale": [
+      "¿Prefieres dar o recibir?",
+      "¿Tu relación SP ideal?",
+      "¿SP cotidiano?",
+      "¿Límite máximo por tu pareja?",
+      "¿Dolor puro o ritual?",
+      "Describe tu fantasía favorita"
+    ]
+  },
+  "partyDareInstructions": {
+    "warmup": [
+      "Adivina la herramienta con los ojos cerrados",
+      "Finge expresión de dolor 10 seg",
+      "Masaje de 30 seg al de tu izquierda",
+      "Exige castigo al de tu derecha",
+      "Muestra posición de castigo 15 seg"
+    ],
+    "heating": [
+      "El de tu derecha elige tu posición",
+      "Adivina quién te dio 3 palmadas",
+      "Mira a alguien 30 seg sin reír",
+      "Ruega por perdón",
+      "Cambia posición en el tablero con el de tu derecha"
+    ],
+    "finale": [
+      "Voten quién resistió mejor",
+      "Dale 5 golpes suaves al de tu elección",
+      "Pide un castigo formalmente",
+      "Recibe 3 palmadas del de tu izquierda sin moverte",
+      "Cuenta tu fantasía y voten si hacerla ahora"
+    ]
+  },
+  "defaultPlayerName": "Jugador {index}"
+}

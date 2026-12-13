@@ -1,0 +1,215 @@
+{
+  "punishmentConfig": {
+    "tools": {
+      "Main": {
+        "intensity": 2,
+        "ratio": 8,
+        "name": "Main"
+      },
+      "Règle": {
+        "intensity": 3,
+        "ratio": 8,
+        "name": "Règle"
+      },
+      "Planche": {
+        "intensity": 5,
+        "ratio": 8,
+        "name": "Planche"
+      },
+      "Canne": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "Canne"
+      },
+      "Martinet": {
+        "intensity": 5,
+        "ratio": 8,
+        "name": "Martinet"
+      },
+      "Fouet rouge": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "Fouet rouge"
+      },
+      "Fouet vert": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "Fouet vert"
+      },
+      "Bâton de colle": {
+        "intensity": 9,
+        "ratio": 6,
+        "name": "Bâton de colle"
+      },
+      "Câble": {
+        "intensity": 9,
+        "ratio": 8,
+        "name": "Câble"
+      },
+      "Brosse": {
+        "intensity": 5,
+        "ratio": 8,
+        "name": "Brosse"
+      },
+      "Cravache": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "Cravache"
+      },
+      "Acrylique": {
+        "intensity": 7,
+        "ratio": 6,
+        "name": "Acrylique"
+      }
+    },
+    "bodyParts": {
+      "Fesses": {
+        "sensitivity": 10,
+        "ratio": 80,
+        "name": "Fesses"
+      },
+      "Dos": {
+        "sensitivity": 7,
+        "ratio": 5,
+        "name": "Dos"
+      },
+      "Cuisses": {
+        "sensitivity": 5,
+        "ratio": 5,
+        "name": "Cuisses"
+      },
+      "Sillon": {
+        "sensitivity": 2,
+        "ratio": 5,
+        "name": "Sillon"
+      },
+      "Paumes": {
+        "sensitivity": 2,
+        "ratio": 5,
+        "name": "Paumes"
+      }
+    },
+    "positions": {
+      "Debout": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Fesses", "Dos", "Cuisses", "Sillon", "Paumes"],
+        "name": "Debout"
+      },
+      "Au mur": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Fesses", "Dos", "Cuisses", "Sillon"],
+        "name": "Au mur"
+      },
+      "Sur la table": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Fesses", "Dos", "Cuisses", "Sillon"],
+        "name": "Sur la table"
+      },
+      "Attrape-genoux": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Fesses", "Cuisses", "Sillon"],
+        "name": "Attrape-genoux"
+      },
+      "À quatre pattes": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Fesses", "Dos", "Cuisses", "Sillon"],
+        "name": "À quatre pattes"
+      }
+    },
+    "minStrikes": 10,
+    "maxStrikes": 30,
+    "step": 5,
+    "maxTakeoffFailures": 5,
+    "doublePunishmentChance": 20
+  },
+  "standardTraps": [
+    {
+      "name": "Piège d'exposition",
+      "description": "Exposer ses fesses 5 min"
+    },
+    {
+      "name": "Punition surprise",
+      "description": "Demander à voix haute une punition au joueur précédent."
+    }
+  ],
+  "partyTraps": [
+    {
+      "name": "Piège d'exposition",
+      "description": "Exposer ses fesses 5 min",
+      "trapVariant": "text"
+    },
+    {
+      "name": "Demande de punition",
+      "description": "Demander une punition à voix haute",
+      "trapVariant": "text"
+    },
+    {
+      "name": "Piège de groupe",
+      "description": "Donner 3 fessées à tout le monde",
+      "trapVariant": "all_players"
+    },
+    {
+      "name": "Test de réflexes",
+      "description": "Le plus rapide évite une punition",
+      "trapVariant": "mini_game_reaction"
+    },
+    {
+      "name": "Mémoire",
+      "description": "Échouer double la prochaine punition",
+      "trapVariant": "mini_game_memory"
+    }
+  ],
+  "partyQaQuestions": {
+    "warmup": [
+      "Safeword ?",
+      "Outil préféré ?",
+      "Première découverte du SP ?",
+      "Fais-tu du bruit ?",
+      "Peur ou douleur ?",
+      "Limite max ?",
+      "Position à essayer ?",
+      "Attente ou action ?"
+    ],
+    "heating": [
+      "Pire/meilleure punition ?",
+      "Limite stricte ?",
+      "Déjà pleuré ?",
+      "Au coin ?",
+      "Temps d'aftercare ?",
+      "Pensé au safeword ?",
+      "Sermon utile ?"
+    ],
+    "finale": [
+      "Donner ou recevoir ?",
+      "Relation idéale ?",
+      "SP au quotidien ?",
+      "Gros sacrifice ?",
+      "Douleur vs Rituel ?",
+      "Fantasme ultime ?"
+    ]
+  },
+  "partyDareInstructions": {
+    "warmup": [
+      "Deviner l'outil à l'aveugle",
+      "Mimer la douleur 10s",
+      "Masser qqn 30s",
+      "Ordonner une punition",
+      "Tenir une position 15s"
+    ],
+    "heating": [
+      "Le voisin choisit ta position",
+      "Deviner qui a frappé",
+      "Regarder sans rire 30s",
+      "Supplier le pardon",
+      "Échanger sa place"
+    ],
+    "finale": [
+      "Voter le plus résistant",
+      "Frapper qqn doucement 5 fois",
+      "Demander formellement",
+      "Prendre 3 coups sans bouger",
+      "Raconter un fantasme à réaliser"
+    ]
+  },
+  "defaultPlayerName": "Joueur {index}"
+}
