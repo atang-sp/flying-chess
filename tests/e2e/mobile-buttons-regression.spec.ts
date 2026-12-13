@@ -75,6 +75,7 @@ test('Mobile icon buttons retain exact square box model and visible SVGs', async
     }
   }
 
-  // 截个图保存看看现在的样式
-  await bodyPartSection.screenshot({ path: 'scratch-body-parts-fixed.png' })
+  // 截图留在 test-results/ 里便于排查；它已被 .gitignore 的 /test-results/ 覆盖，
+  // 不要再写到仓库根目录，否则每次跑 e2e 都会产生一个未跟踪文件。
+  await bodyPartSection.screenshot({ path: 'test-results/mobile-buttons-regression.png' })
 })
