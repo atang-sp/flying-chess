@@ -963,5 +963,15 @@
   "embedded_notice_copied": "Copié",
   "embedded_notice_dismiss": "Fermer",
   "multi_device_unavailable": "Cet environnement ne prend pas en charge WebRTC : le téléphone comme manette est indisponible. Ouvrez dans votre navigateur pour l'activer.",
-  "poster_save_hint": "Appuyez longuement sur l'image pour l'enregistrer"
+  "poster_save_hint": "Appuyez longuement sur l'image pour l'enregistrer",
+  "demo_cta": "Essayez 3 minutes",
+  "demo_title": "Démo de 3 minutes",
+  "demo_exit": "Quitter la démo",
+  "demo_intro": "Vous pouvez jouer seul. Lancez le dé, avancez sur le plateau et découvrez la punition tirée, sans réunir personne d'abord.",
+  "demo_hint": "Touchez le dé pour commencer",
+  "demo_punishment": "Vous avez tiré",
+  "demo_continue": "Continuer",
+  "demo_complete": "Fin de la démo. Rassemblez vos amis et lancez une vraie partie.",
+  "demo_play_real": "Lancer une vraie partie",
+  "demo_again": "Rejouer"
 }

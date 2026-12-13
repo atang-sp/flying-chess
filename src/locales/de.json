@@ -963,5 +963,15 @@
   "embedded_notice_copied": "Kopiert",
   "embedded_notice_dismiss": "Schließen",
   "multi_device_unavailable": "Diese Umgebung unterstützt kein WebRTC – das Handy als Controller ist nicht verfügbar. Öffne die Seite im Systembrowser, um es zu aktivieren.",
-  "poster_save_hint": "Bild lange drücken, um es zu speichern"
+  "poster_save_hint": "Bild lange drücken, um es zu speichern",
+  "demo_cta": "3 Minuten ausprobieren",
+  "demo_title": "3-Minuten-Demo",
+  "demo_exit": "Demo verlassen",
+  "demo_intro": "Du kannst allein spielen. Würfle, ziehe über das Feld und sieh, welche Strafe du bekommst – ohne erst eine Gruppe zusammenzutrommeln.",
+  "demo_hint": "Würfel antippen zum Starten",
+  "demo_punishment": "Du hast gezogen",
+  "demo_continue": "Weiter",
+  "demo_complete": "Demo beendet. Hol jetzt deine Freunde und spielt eine echte Runde.",
+  "demo_play_real": "Echtes Spiel starten",
+  "demo_again": "Nochmal"
 }

@@ -963,5 +963,15 @@
   "embedded_notice_copied": "복사됨",
   "embedded_notice_dismiss": "닫기",
   "multi_device_unavailable": "이 환경은 WebRTC를 지원하지 않아 휴대폰을 컨트롤러로 쓰는 기능을 사용할 수 없습니다. 시스템 브라우저에서 열면 활성화됩니다.",
-  "poster_save_hint": "이미지를 길게 눌러 사진에 저장"
+  "poster_save_hint": "이미지를 길게 눌러 사진에 저장",
+  "demo_cta": "3분 체험하기",
+  "demo_title": "3분 체험",
+  "demo_exit": "체험 종료",
+  "demo_intro": "혼자서도 플레이할 수 있습니다. 주사위를 굴려 칸을 이동하고 어떤 벌칙이 나오는지 확인해 보세요. 인원을 모을 필요는 없습니다.",
+  "demo_hint": "주사위를 눌러 시작",
+  "demo_punishment": "뽑힌 벌칙",
+  "demo_continue": "계속",
+  "demo_complete": "체험을 마쳤습니다. 이제 친구를 불러 진짜 게임을 시작하세요.",
+  "demo_play_real": "정식 게임 시작",
+  "demo_again": "다시 하기"
 }

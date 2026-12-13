@@ -32,6 +32,9 @@ export const TELEMETRY_EVENTS = [
   'game_ended',
   'poster_generated',
   'share_clicked',
+  // 单人试玩：刻意与 game_started/game_completed 分开，
+  // 免得把真实开局的漏斗分子分母搅浑。
+  'solo_demo',
   'sponsor_impression',
   'sponsor_click',
 ] as const

@@ -963,5 +963,15 @@
   "embedded_notice_copied": "コピーしました",
   "embedded_notice_dismiss": "閉じる",
   "multi_device_unavailable": "この環境は WebRTC に対応していないため、スマホをコントローラーにする機能は使えません。ブラウザアプリで開くと有効になります。",
-  "poster_save_hint": "画像を長押しして写真に保存"
+  "poster_save_hint": "画像を長押しして写真に保存",
+  "demo_cta": "3 分間お試し",
+  "demo_title": "3 分間お試し",
+  "demo_exit": "お試しを終了",
+  "demo_intro": "一人でも遊べます。サイコロを振ってマスを進み、どんなお仕置きが出るか見てみましょう。人を集める必要はありません。",
+  "demo_hint": "サイコロを押してスタート",
+  "demo_punishment": "出たのは",
+  "demo_continue": "続ける",
+  "demo_complete": "お試しはここまで。友達を誘って本番を始めましょう。",
+  "demo_play_real": "本番を始める",
+  "demo_again": "もう一度"
 }

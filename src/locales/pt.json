@@ -963,5 +963,15 @@
   "embedded_notice_copied": "Copiado",
   "embedded_notice_dismiss": "Fechar",
   "multi_device_unavailable": "Este ambiente não suporta WebRTC, pelo que o telemóvel como comando não está disponível. Abra no navegador do sistema para ativar.",
-  "poster_save_hint": "Toque e mantenha premida a imagem para guardar"
+  "poster_save_hint": "Toque e mantenha premida a imagem para guardar",
+  "demo_cta": "Experimente 3 minutos",
+  "demo_title": "Demonstração de 3 minutos",
+  "demo_exit": "Sair da demonstração",
+  "demo_intro": "Pode jogar sozinho. Lance o dado, avance no tabuleiro e veja que castigo sai, sem juntar ninguém primeiro.",
+  "demo_hint": "Toque no dado para começar",
+  "demo_punishment": "Saiu-lhe",
+  "demo_continue": "Continuar",
+  "demo_complete": "Fim da demonstração. Agora reúna os amigos e jogue a sério.",
+  "demo_play_real": "Começar jogo a sério",
+  "demo_again": "Jogar outra vez"
 }

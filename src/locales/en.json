@@ -963,5 +963,15 @@
   "embedded_notice_copied": "Copied",
   "embedded_notice_dismiss": "Dismiss",
   "multi_device_unavailable": "This environment doesn't support WebRTC, so phone-as-controller is unavailable. Open in your system browser to enable it.",
-  "poster_save_hint": "Long-press the image to save it to your photos"
+  "poster_save_hint": "Long-press the image to save it to your photos",
+  "demo_cta": "Try it for 3 minutes",
+  "demo_title": "3-minute demo",
+  "demo_exit": "Leave the demo",
+  "demo_intro": "You can play on your own. Roll, move along the track, and see what punishment you draw — no need to gather a group first.",
+  "demo_hint": "Tap the die to start",
+  "demo_punishment": "You drew",
+  "demo_continue": "Continue",
+  "demo_complete": "Demo finished. Now grab some friends and play a real round.",
+  "demo_play_real": "Start a real game",
+  "demo_again": "Play again"
 }

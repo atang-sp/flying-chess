@@ -35,7 +35,7 @@
   } from '../utils/cache'
   import { storageRevision } from '../services/syncRuntime'
   import { gameTelemetry } from '../services/gameTelemetry'
-  import { supportsWebRtc } from '../utils/environment'
+  import { supportsWebRtc, isEmbeddedBrowser } from '../utils/environment'
   import { SecureRandom } from '../utils/secureRandom'
   import { devLog } from '../utils/logger'
   import {
@@ -46,6 +46,7 @@
   } from '../utils/locale'
   import VersionDisplay from './VersionDisplay.vue'
   import EmbeddedBrowserNotice from './EmbeddedBrowserNotice.vue'
+  import SoloDemo from './SoloDemo.vue'
   import SponsorButton from './SponsorButton.vue'
   import PartySceneSelector from './PartySceneSelector.vue'
   import VictoryConfigPanel from './VictoryConfig.vue'
@@ -97,6 +98,9 @@
   const multiDeviceMode = ref(false)
   // 手柄模式靠 WebRTC 直连；环境不支持时就别让用户打开一个注定失败的开关。
   const webRtcSupported = supportsWebRtc()
+  // 应用内浏览器里凑不齐人，试玩入口要提到主位。
+  const embeddedBrowser = isEmbeddedBrowser()
+  const demoOpen = ref(false)
   const advancedOpen = ref(false)
   const achievementsOpen = ref(false)
   const victoryConfig = ref<VictoryConfig>(loadVictoryConfig())
@@ -662,6 +666,17 @@
           </div>
         </div>
         <div class="action-buttons-group">
+          <!-- 应用内浏览器里凑不齐人，试玩才是真正的主入口 -->
+          <button
+            v-if="embeddedBrowser"
+            class="btn btn-primary solo-demo-btn"
+            data-testid="solo-demo-cta"
+            @click="demoOpen = true"
+          >
+            <Dices :size="20" />
+            <span class="btn-text">{{ $t('demo_cta') }}</span>
+          </button>
+
           <!-- 一键快速开局 -->
           <button
             class="btn btn-primary quick-start-btn"
@@ -691,6 +706,16 @@
               }}
             </span>
           </button>
+
+          <button
+            v-if="!embeddedBrowser"
+            class="btn btn-secondary solo-demo-btn"
+            data-testid="solo-demo-cta"
+            @click="demoOpen = true"
+          >
+            <Dices :size="18" />
+            <span class="btn-text">{{ $t('demo_cta') }}</span>
+          </button>
         </div>
 
         <p
@@ -715,6 +740,17 @@
         :open="achievementsOpen"
         :progress="localProgress"
         @close="achievementsOpen = false"
+      />
+
+      <SoloDemo
+        :open="demoOpen"
+        @close="demoOpen = false"
+        @play-real="
+          () => {
+            demoOpen = false
+            startGame()
+          }
+        "
       />
 
       <details v-if="selectedMode === 'party'" class="scene-options">
@@ -2577,7 +2613,8 @@
       gap: 0.5rem;
     }
     .quick-start-btn,
-    .start-btn {
+    .start-btn,
+    .solo-demo-btn {
       min-height: 44px;
       padding: 0.6rem;
     }
