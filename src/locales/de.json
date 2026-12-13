@@ -956,5 +956,12 @@
   "poster_reactions": "Erfolgreiche Reaktionen: {count}",
   "poster_chain": "Längste Kette: {count}",
   "sponsor_support": "Entwickler unterstützen",
-  "sponsor_tooltip": "Unterstütze die Entwicklung und schalte erweiterte Pakete frei"
+  "sponsor_tooltip": "Unterstütze die Entwicklung und schalte erweiterte Pakete frei",
+  "embedded_notice_title": "Du bist in einem In-App-Browser",
+  "embedded_notice_body": "Mehrgeräte-Steuerung, Poster-Teilen und Offline-Installation funktionieren hier möglicherweise nicht. Öffne die Seite im Systembrowser für das volle Erlebnis.",
+  "embedded_notice_copy": "Link kopieren",
+  "embedded_notice_copied": "Kopiert",
+  "embedded_notice_dismiss": "Schließen",
+  "multi_device_unavailable": "Diese Umgebung unterstützt kein WebRTC – das Handy als Controller ist nicht verfügbar. Öffne die Seite im Systembrowser, um es zu aktivieren.",
+  "poster_save_hint": "Bild lange drücken, um es zu speichern"
 }

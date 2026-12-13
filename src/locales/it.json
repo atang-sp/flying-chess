@@ -956,5 +956,12 @@
   "poster_reactions": "Reazioni riuscite: {count}",
   "poster_chain": "Catena più lunga: {count}",
   "sponsor_support": "Sostieni l'autore",
-  "sponsor_tooltip": "Sostieni lo sviluppo e sblocca i pacchetti avanzati"
+  "sponsor_tooltip": "Sostieni lo sviluppo e sblocca i pacchetti avanzati",
+  "embedded_notice_title": "Sei in un browser integrato",
+  "embedded_notice_body": "I controlli multi-dispositivo, la condivisione del poster e l'installazione offline potrebbero non funzionare qui. Apri nel browser di sistema per l'esperienza completa.",
+  "embedded_notice_copy": "Copia link",
+  "embedded_notice_copied": "Copiato",
+  "embedded_notice_dismiss": "Chiudi",
+  "multi_device_unavailable": "Questo ambiente non supporta WebRTC, quindi il telefono come controller non è disponibile. Apri nel browser di sistema per attivarlo.",
+  "poster_save_hint": "Tieni premuta l'immagine per salvarla"
 }

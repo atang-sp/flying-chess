@@ -956,5 +956,12 @@
   "poster_reactions": "Réactions réussies : {count}",
   "poster_chain": "Plus longue chaîne : {count}",
   "sponsor_support": "Soutenir l'auteur",
-  "sponsor_tooltip": "Soutenez le développement et débloquez des packs avancés"
+  "sponsor_tooltip": "Soutenez le développement et débloquez des packs avancés",
+  "embedded_notice_title": "Vous êtes dans un navigateur intégré",
+  "embedded_notice_body": "Les manettes multi-appareils, le partage d'affiche et l'installation hors ligne peuvent ne pas fonctionner ici. Ouvrez dans votre navigateur pour l'expérience complète.",
+  "embedded_notice_copy": "Copier le lien",
+  "embedded_notice_copied": "Copié",
+  "embedded_notice_dismiss": "Fermer",
+  "multi_device_unavailable": "Cet environnement ne prend pas en charge WebRTC : le téléphone comme manette est indisponible. Ouvrez dans votre navigateur pour l'activer.",
+  "poster_save_hint": "Appuyez longuement sur l'image pour l'enregistrer"
 }

@@ -956,5 +956,12 @@
   "poster_reactions": "Reacciones acertadas: {count}",
   "poster_chain": "Cadena más larga: {count}",
   "sponsor_support": "Apoyar al creador",
-  "sponsor_tooltip": "Apoya el desarrollo y desbloquea paquetes avanzados"
+  "sponsor_tooltip": "Apoya el desarrollo y desbloquea paquetes avanzados",
+  "embedded_notice_title": "Estás en un navegador integrado",
+  "embedded_notice_body": "El control multidispositivo, compartir el póster y la instalación sin conexión pueden no funcionar aquí. Abre en tu navegador del sistema para la experiencia completa.",
+  "embedded_notice_copy": "Copiar enlace",
+  "embedded_notice_copied": "Copiado",
+  "embedded_notice_dismiss": "Cerrar",
+  "multi_device_unavailable": "Este entorno no admite WebRTC, así que no puedes usar el móvil como mando. Abre en tu navegador del sistema para activarlo.",
+  "poster_save_hint": "Mantén pulsada la imagen para guardarla en tus fotos"
 }

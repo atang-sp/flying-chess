@@ -376,7 +376,7 @@
 
   watch(gameFinished, (finished, wasFinished) => {
     if (finished && !wasFinished) {
-      gameTelemetry.finishGame('completed')
+      gameTelemetry.finishGame('completed', turnCount.value)
     }
   })
 
@@ -2104,7 +2104,7 @@
 
   const endPausedSession = () => {
     sessionPaused.value = false
-    gameTelemetry.finishGame('user_ended')
+    gameTelemetry.finishGame('user_ended', turnCount.value)
     resetGame()
   }
 
@@ -3963,7 +3963,7 @@
   const prepareForConfigImport = () => {
     const importedDuringActiveSession = gameStarted.value || activeMode.value !== null
     if (gameStarted.value) {
-      gameTelemetry.finishGame('config_import')
+      gameTelemetry.finishGame('config_import', turnCount.value)
     }
     if (importedDuringActiveSession) {
       resetGame()

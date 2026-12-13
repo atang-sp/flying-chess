@@ -956,5 +956,12 @@
   "poster_reactions": "Successful reactions: {count}",
   "poster_chain": "Longest chain: {count}",
   "sponsor_support": "Support the dev",
-  "sponsor_tooltip": "Support development and unlock advanced content packs"
+  "sponsor_tooltip": "Support development and unlock advanced content packs",
+  "embedded_notice_title": "You're in an in-app browser",
+  "embedded_notice_body": "Phone-as-controller, poster sharing and offline install may not work here. Open in your system browser for the full experience.",
+  "embedded_notice_copy": "Copy link",
+  "embedded_notice_copied": "Copied",
+  "embedded_notice_dismiss": "Dismiss",
+  "multi_device_unavailable": "This environment doesn't support WebRTC, so phone-as-controller is unavailable. Open in your system browser to enable it.",
+  "poster_save_hint": "Long-press the image to save it to your photos"
 }

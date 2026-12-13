@@ -25,24 +25,80 @@ describe('createGameTelemetry', () => {
     expect(adapter.events.map(e => e.name)).toEqual(['game_started', 'game_completed'])
   })
 
-  it('does not emit game_completed for user_ended outcome', () => {
+  it('records an abandoned game as game_ended with the outcome that caused it', () => {
     const adapter = new MemoryTelemetryAdapter()
-    const telemetry = createGameTelemetry({ adapter })
+    let clock = 0
+    const telemetry = createGameTelemetry({ adapter, now: () => clock })
 
     telemetry.startGame()
-    telemetry.finishGame('user_ended')
+    clock = 4 * 60_000
+    telemetry.finishGame('user_ended', 4)
 
-    expect(adapter.events.map(e => e.name)).toEqual(['game_started'])
+    expect(adapter.events.map(e => e.name)).toEqual(['game_started', 'game_ended'])
+    expect(adapter.events[1].data).toEqual({
+      outcome: 'user_ended',
+      duration_bucket: 'lt_10m',
+      turn_count_bucket: '1_10',
+    })
   })
 
-  it('does not emit game_completed for config_import outcome', () => {
+  it('keeps config_import distinguishable from a completion', () => {
     const adapter = new MemoryTelemetryAdapter()
     const telemetry = createGameTelemetry({ adapter })
 
     telemetry.startGame()
-    telemetry.finishGame('config_import')
+    telemetry.finishGame('config_import', 2)
 
-    expect(adapter.events.map(e => e.name)).toEqual(['game_started'])
+    expect(adapter.events.map(e => e.name)).toEqual(['game_started', 'game_ended'])
+    expect(adapter.events[1].data.outcome).toBe('config_import')
+  })
+
+  it.each([
+    [0, 'lt_10m'],
+    [599_999, 'lt_10m'],
+    [600_000, '10_20m'],
+    [1_199_999, '10_20m'],
+    [1_200_000, '20_40m'],
+    [2_400_000, '40m_plus'],
+  ])('buckets a %i ms game as %s without sending the raw duration', (elapsedMs, bucket) => {
+    const adapter = new MemoryTelemetryAdapter()
+    let clock = 0
+    const telemetry = createGameTelemetry({ adapter, now: () => clock })
+
+    telemetry.startGame()
+    clock = elapsedMs
+    telemetry.finishGame('completed', 5)
+
+    expect(adapter.events[1].data.duration_bucket).toBe(bucket)
+    expect(adapter.events[1].data).not.toHaveProperty('duration_ms')
+  })
+
+  it.each([
+    [0, '1_10'],
+    [10, '1_10'],
+    [11, '11_20'],
+    [20, '11_20'],
+    [21, '21_40'],
+    [41, '41_plus'],
+  ])('buckets %i turns as %s without sending the raw count', (turns, bucket) => {
+    const adapter = new MemoryTelemetryAdapter()
+    const telemetry = createGameTelemetry({ adapter })
+
+    telemetry.startGame()
+    telemetry.finishGame('completed', turns)
+
+    expect(adapter.events[1].data.turn_count_bucket).toBe(bucket)
+    expect(adapter.events[1].data).not.toHaveProperty('turn_count')
+  })
+
+  it('omits the turn bucket when no turn count is supplied', () => {
+    const adapter = new MemoryTelemetryAdapter()
+    const telemetry = createGameTelemetry({ adapter })
+
+    telemetry.startGame()
+    telemetry.finishGame('completed')
+
+    expect(adapter.events[1].data).toEqual({ duration_bucket: 'lt_10m' })
   })
 
   it('ignores duplicate startGame calls while a game is active', () => {
@@ -93,21 +149,25 @@ describe('createGameTelemetry', () => {
 
     expect(adapter.events.map(e => e.name)).toEqual([
       'game_started',
+      'game_ended',
       'game_started',
       'game_completed',
     ])
   })
 
-  it('sends empty event data for all events', () => {
+  it('never sends free-form payloads on lifecycle events', () => {
     const adapter = new MemoryTelemetryAdapter()
     const telemetry = createGameTelemetry({ adapter })
 
     telemetry.startGame()
-    telemetry.finishGame('completed')
+    telemetry.finishGame('completed', 12)
 
-    for (const event of adapter.events) {
-      expect(event.data).toEqual({})
-    }
+    // 只有分桶字段，没有时长、回合数、玩家名等原始值。
+    expect(Object.keys(adapter.events[1].data).sort()).toEqual([
+      'duration_bucket',
+      'turn_count_bucket',
+    ])
+    expect(adapter.events[0].data).toEqual({})
   })
 
   it('swallows both synchronous throws and asynchronous rejections from the adapter', async () => {

@@ -956,5 +956,12 @@
   "poster_reactions": "成功したリアクション：{count} 回",
   "poster_chain": "最長連鎖：{count} 回",
   "sponsor_support": "開発者を支援",
-  "sponsor_tooltip": "開発を支援して上級コンテンツパックを解除"
+  "sponsor_tooltip": "開発を支援して上級コンテンツパックを解除",
+  "embedded_notice_title": "アプリ内ブラウザで開いています",
+  "embedded_notice_body": "マルチデバイス操作・ポスター共有・オフラインインストールはここでは利用できない場合があります。ブラウザアプリで開くと完全な体験ができます。",
+  "embedded_notice_copy": "リンクをコピー",
+  "embedded_notice_copied": "コピーしました",
+  "embedded_notice_dismiss": "閉じる",
+  "multi_device_unavailable": "この環境は WebRTC に対応していないため、スマホをコントローラーにする機能は使えません。ブラウザアプリで開くと有効になります。",
+  "poster_save_hint": "画像を長押しして写真に保存"
 }

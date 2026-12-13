@@ -35,6 +35,7 @@
   } from '../utils/cache'
   import { storageRevision } from '../services/syncRuntime'
   import { gameTelemetry } from '../services/gameTelemetry'
+  import { supportsWebRtc } from '../utils/environment'
   import { SecureRandom } from '../utils/secureRandom'
   import { devLog } from '../utils/logger'
   import {
@@ -44,6 +45,7 @@
     SUPPORTED_LANGUAGES,
   } from '../utils/locale'
   import VersionDisplay from './VersionDisplay.vue'
+  import EmbeddedBrowserNotice from './EmbeddedBrowserNotice.vue'
   import SponsorButton from './SponsorButton.vue'
   import PartySceneSelector from './PartySceneSelector.vue'
   import VictoryConfigPanel from './VictoryConfig.vue'
@@ -93,6 +95,8 @@
   const applicationVersion = VERSION
   const selectedScenePreset = ref<PartyScenePreset | 'default'>('default')
   const multiDeviceMode = ref(false)
+  // 手柄模式靠 WebRTC 直连；环境不支持时就别让用户打开一个注定失败的开关。
+  const webRtcSupported = supportsWebRtc()
   const advancedOpen = ref(false)
   const achievementsOpen = ref(false)
   const victoryConfig = ref<VictoryConfig>(loadVictoryConfig())
@@ -431,6 +435,8 @@
 
     <!-- 主内容 -->
     <div class="intro-content">
+      <EmbeddedBrowserNotice />
+
       <!-- 语言选择器 / Language Switcher -->
       <!-- 语言选择器 / Language Switcher -->
       <div class="language-switcher" data-testid="language-switcher">
@@ -730,6 +736,7 @@
         </summary>
         <div v-if="selectedMode === 'party'" class="multi-device-toggle">
           <button
+            v-if="webRtcSupported"
             class="mode-card"
             :class="{ 'mode-card--active': multiDeviceMode }"
             @click="multiDeviceMode = !multiDeviceMode"
@@ -738,6 +745,9 @@
             <span class="mode-card__title">{{ $t('multi_device_mode') }}</span>
             <span class="mode-card__desc">{{ $t('multi_device_desc') }}</span>
           </button>
+          <p v-else class="multi-device-unavailable" data-testid="multi-device-unavailable">
+            {{ $t('multi_device_unavailable') }}
+          </p>
         </div>
         <VictoryConfigPanel
           v-if="selectedMode === 'party'"
@@ -2384,6 +2394,18 @@
   .multi-device-toggle .mode-card__desc {
     font-size: 0.8rem;
     opacity: 0.6;
+  }
+
+  .multi-device-unavailable {
+    max-width: 320px;
+    margin: 0 auto;
+    padding: 0.6rem 0.8rem;
+    border: 1px dashed #cbaa6355;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: #cfdbd1;
+    text-align: center;
   }
 
   .intro-page {

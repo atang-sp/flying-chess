@@ -956,5 +956,12 @@
   "poster_reactions": "成功反应 {count} 次",
   "poster_chain": "最长连锁 {count} 次",
   "sponsor_support": "支持作者",
-  "sponsor_tooltip": "赞助开发者，解锁进阶内容包"
+  "sponsor_tooltip": "赞助开发者，解锁进阶内容包",
+  "embedded_notice_title": "你正在应用内浏览器中打开",
+  "embedded_notice_body": "联机手柄、海报分享和离线安装在这里可能不可用。用系统浏览器打开可获得完整体验。",
+  "embedded_notice_copy": "复制链接",
+  "embedded_notice_copied": "已复制",
+  "embedded_notice_dismiss": "关闭提示",
+  "multi_device_unavailable": "当前环境不支持 WebRTC，手机当手柄不可用。换用系统浏览器即可开启。",
+  "poster_save_hint": "长按图片保存到相册"
 }

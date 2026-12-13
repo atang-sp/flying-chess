@@ -956,5 +956,12 @@
   "poster_reactions": "성공한 반응: {count}회",
   "poster_chain": "최장 연쇄: {count}회",
   "sponsor_support": "개발자 후원",
-  "sponsor_tooltip": "개발을 후원하고 고급 콘텐츠 팩 잠금 해제"
+  "sponsor_tooltip": "개발을 후원하고 고급 콘텐츠 팩 잠금 해제",
+  "embedded_notice_title": "인앱 브라우저에서 열려 있습니다",
+  "embedded_notice_body": "멀티 기기 조작, 포스터 공유, 오프라인 설치는 여기서 동작하지 않을 수 있습니다. 시스템 브라우저에서 열면 전체 기능을 사용할 수 있습니다.",
+  "embedded_notice_copy": "링크 복사",
+  "embedded_notice_copied": "복사됨",
+  "embedded_notice_dismiss": "닫기",
+  "multi_device_unavailable": "이 환경은 WebRTC를 지원하지 않아 휴대폰을 컨트롤러로 쓰는 기능을 사용할 수 없습니다. 시스템 브라우저에서 열면 활성화됩니다.",
+  "poster_save_hint": "이미지를 길게 눌러 사진에 저장"
 }

@@ -169,6 +169,11 @@
         {{ $t('poster_retry') }}
       </button>
     </footer>
+    <!-- 应用内浏览器常常忽略 download 属性，保存按钮看起来"没反应"。
+         与其静默失败，不如直接告诉用户怎么把图存下来。 -->
+    <p v-if="posterFile && !shareAvailable" class="poster-save-hint">
+      {{ $t('poster_save_hint') }}
+    </p>
   </dialog>
 </template>
 
@@ -205,6 +210,11 @@
   p {
     color: #cfdbd1;
     font-size: 0.85rem;
+  }
+  .poster-save-hint {
+    margin-top: 0.6rem;
+    font-size: 0.75rem;
+    opacity: 0.75;
   }
   img {
     display: block;

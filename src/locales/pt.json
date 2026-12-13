@@ -956,5 +956,12 @@
   "poster_reactions": "Reações bem-sucedidas: {count}",
   "poster_chain": "Maior sequência: {count}",
   "sponsor_support": "Apoiar o criador",
-  "sponsor_tooltip": "Apoie o desenvolvimento e desbloqueie pacotes avançados"
+  "sponsor_tooltip": "Apoie o desenvolvimento e desbloqueie pacotes avançados",
+  "embedded_notice_title": "Está num navegador integrado",
+  "embedded_notice_body": "Os controlos multi-dispositivo, a partilha de cartaz e a instalação offline podem não funcionar aqui. Abra no navegador do sistema para a experiência completa.",
+  "embedded_notice_copy": "Copiar ligação",
+  "embedded_notice_copied": "Copiado",
+  "embedded_notice_dismiss": "Fechar",
+  "multi_device_unavailable": "Este ambiente não suporta WebRTC, pelo que o telemóvel como comando não está disponível. Abra no navegador do sistema para ativar.",
+  "poster_save_hint": "Toque e mantenha premida a imagem para guardar"
 }
