@@ -63,7 +63,7 @@
 - 玩法选择缓存绑定规则集版本；旧的无版本或 `party_v2` Party 缓存会回退经典局，必须重新显式选择 `party_v3`。
 - 首页的社区配置、跨局进度和 Party Studio 都是本地优先、显式启用；经典局保持 `classic_v1`，
   不初始化或显示 Party 热度，也不读取这些实验规则。
-- 固定公式、贡献分配、权威入口和幂等边界见 [`docs/PARTY_MOMENTUM.md`](docs/PARTY_MOMENTUM.md)。
+- 固定公式、贡献分配、权威入口和幂等边界见 [`PARTY_MOMENTUM.md`](https://github.com/atang-sp/flying-chess/blob/2a8aec7/docs/PARTY_MOMENTUM.md)（原文在 `893f155` 被 `deploy:docs` 脚本的 `rm -rf docs` 误删，已从历史取回链接）。
 
 ### 社区配置目录
 
@@ -197,7 +197,7 @@ npm install primevue primeicons
   新回合安全节点移除离场玩家。
 - **房间服务**：构建、128 MiB 容量限制、Discourse Nginx/WSS 反代、监控和回滚步骤见
   `deploy/room-server/README.md`。协议版本、health/readiness、graceful drain、私有指标与
-  release smoke 合同见 [docs/ONLINE_OPERABILITY.md](docs/ONLINE_OPERABILITY.md)。房间只在内存中保存，最长 2 小时；服务重启会结束房间。
+  release smoke 合同见 [ONLINE_OPERABILITY.md](https://github.com/atang-sp/flying-chess/blob/2a8aec7/docs/ONLINE_OPERABILITY.md)。房间只在内存中保存，最长 2 小时；服务重启会结束房间。
 - **Umami Cloud**：生产网站名为 `flying-chess-production`，域名为
   `atang-sp.github.io`；Replays、Heatmaps、Performance 与公开 Share URL 必须保持关闭。
 - **Vercel/Netlify**：直接连接仓库，构建命令 `npm run build`，输出目录 `dist`
@@ -236,11 +236,15 @@ npm install primevue primeicons
   `packages/game-core/src/ruleResolution.ts`；浏览器端兼容入口见 `src/config/gameConfig.ts`
 - 匿名统计事件契约与隐私边界见 `src/services/gameTelemetry.ts`
 - 联机协议、运维、发布顺序与回滚合同见
-  [docs/ONLINE_OPERABILITY.md](docs/ONLINE_OPERABILITY.md)
+  [ONLINE_OPERABILITY.md](https://github.com/atang-sp/flying-chess/blob/2a8aec7/docs/ONLINE_OPERABILITY.md)
 - 生产核验时的固定 allowlist 报告与禁止采集项见
-  [docs/SAFE_PRODUCTION_DIAGNOSTICS.md](docs/SAFE_PRODUCTION_DIAGNOSTICS.md)
+  [SAFE_PRODUCTION_DIAGNOSTICS.md](https://github.com/atang-sp/flying-chess/blob/2a8aec7/docs/SAFE_PRODUCTION_DIAGNOSTICS.md)
 - 版本号注入逻辑见 `vite-plugin-version.ts`
 - 详细开发路线、更新日志请见 [ROADMAP.md] 和 [RELEASE_NOTES.md]（如有）
+
+> 上述两份运维合同原本放在 `docs/`，被 `deploy:docs` 脚本里的 `rm -rf docs`
+> 连目录一起删掉了（`893f155`）。现在是删除前版本的可读快照，
+> 不保证与当前实现逐条一致。
 
 ---
 

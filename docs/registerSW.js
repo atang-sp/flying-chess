@@ -1,1 +1,0 @@
-if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/flying-chess/sw.js', { scope: '/flying-chess/' })})}

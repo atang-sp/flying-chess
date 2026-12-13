@@ -3,7 +3,7 @@
 生产拓扑：GitHub Pages 前端连接 `wss://rooms.atang-sp.run.place`；Discourse 容器内的 Nginx 终止 TLS，并反代到 Docker 网桥 `172.17.0.1:8787`。房间容器使用 host 网络并只监听该网桥地址，避免 Docker 发布端口在同机容器间被防火墙阻断，也不会把 `8787` 暴露到公网。房间服务不写磁盘，容器限制为 128 MiB 内存、1 CPU、只读根文件系统。
 
 完整协议、health/readiness、drain blocker、metrics、smoke、发布和回滚合同见
-[`docs/ONLINE_OPERABILITY.md`](../../docs/ONLINE_OPERABILITY.md)。本文件只记录生产操作形状；仓库变更本身不代表生产已经部署，必须以目标版本的发布核验为准。
+[`ONLINE_OPERABILITY.md`](https://github.com/atang-sp/flying-chess/blob/2a8aec7/docs/ONLINE_OPERABILITY.md)。本文件只记录生产操作形状；仓库变更本身不代表生产已经部署，必须以目标版本的发布核验为准。
 
 ## 构建与版本注入
 

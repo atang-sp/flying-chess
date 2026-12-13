@@ -18,7 +18,6 @@
     "build:version": "npm run build -- --mode production",
     "preview": "vite preview",
     "deploy": "./deploy.sh",
-    "deploy:docs": "npm run build && rm -rf docs && cp -r dist docs && echo '✅ 已复制到docs文件夹，请提交并推送'",
     "deploy:manual": "npm run build && echo '✅ 构建完成，请手动上传dist文件夹到GitHub Pages'",
     "build:tag": "node scripts/build-with-tag.js",
     "lint": "eslint . --ext .vue,.js,.ts,.jsx,.tsx --fix",

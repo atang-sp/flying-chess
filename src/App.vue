@@ -4309,13 +4309,30 @@
               📱 {{ multiDevice.getConnectedPlayerCount() }}/{{ gameState.players.length }}
             </span>
             <button
-              v-if="canPauseSession && !sessionPaused"
+              v-if="canPauseSession && !sessionPaused && !hasActiveForcedOverlay"
               class="header-icon-btn header-pause-btn"
               :title="$t('app_pause_game')"
               :aria-label="$t('app_pause_game')"
               @click="pauseSession"
             >
               <Pause :size="18" aria-hidden="true" />
+            </button>
+            <button
+              v-if="gameStarted"
+              class="header-icon-btn header-account-btn"
+              data-testid="account-entry"
+              :title="
+                currentUser
+                  ? $t('app_account_logged_in', { email: currentUser.email ?? '' })
+                  : $t('app_account_login')
+              "
+              :aria-label="$t('app_account_login')"
+              @click="showAuthModal = true"
+            >
+              <span v-if="currentUser" class="auth-avatar-badge">
+                {{ (currentUser.user_metadata?.name ?? currentUser.email ?? '?')[0].toUpperCase() }}
+              </span>
+              <User v-else :size="18" />
             </button>
             <button
               v-if="gameStarted"
@@ -4727,10 +4744,16 @@
       </div>
     </div>
 
+    <!--
+      暂停入口只能有一个。常态在顶栏（远离骰子，避免单手误触），
+      但机关/惩罚/问答这些强制浮层的 .modal-overlay 是 z-index 2000，
+      会盖住顶栏 —— 玩到一半被浮层困住、无法暂停或结束本局是很糟的。
+      所以浮层期间降级为 z-index 19000 的悬浮版；
+      移动端再隐藏，避免与底部惩罚操作栏抢位置。
+    -->
     <button
-      v-if="canPauseSession && !sessionPaused"
+      v-if="canPauseSession && !sessionPaused && hasActiveForcedOverlay"
       class="session-pause-trigger"
-      :class="{ 'session-pause-trigger--blocked': hasActiveForcedOverlay }"
       :aria-label="$t('app_pause_game')"
       @click="pauseSession"
     >
@@ -4781,6 +4804,7 @@
       <!-- 账户 / 云同步按钮 -->
       <button
         class="auth-btn"
+        data-testid="account-entry"
         :title="
           currentUser
             ? $t('app_account_logged_in', { email: currentUser.email ?? '' })
@@ -5724,6 +5748,15 @@
     outline-offset: 3px;
   }
 
+  /*
+    账户入口不能因为“清掉左下角悬浮按钮”而彻底消失：
+    移动端对局中 .guide-controls 整体隐藏，同步入口也跟着没了。
+    顶栏版只在移动端出现，桌面端继续用悬浮版，避免同一个控件出现两次。
+  */
+  .header-account-btn {
+    display: none;
+  }
+
   /* 移动端适配 */
   @media (max-width: 768px) {
     .app--settings .guide-controls,
@@ -5733,6 +5766,10 @@
 
     .app--game .guide-btn {
       display: none;
+    }
+
+    .app--game .header-account-btn {
+      display: inline-flex;
     }
 
     .session-pause-trigger {
