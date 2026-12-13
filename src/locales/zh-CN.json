@@ -954,5 +954,7 @@
   "poster_invitation": "扫码一起开局",
   "poster_completed": "又完成一局，下一局见！",
   "poster_reactions": "成功反应 {count} 次",
-  "poster_chain": "最长连锁 {count} 次"
+  "poster_chain": "最长连锁 {count} 次",
+  "sponsor_support": "支持作者",
+  "sponsor_tooltip": "赞助开发者，解锁进阶内容包"
 }

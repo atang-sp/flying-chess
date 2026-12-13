@@ -954,5 +954,7 @@
   "poster_invitation": "Scansiona per giocare insieme",
   "poster_completed": "Un’altra partita completata! Alla prossima!",
   "poster_reactions": "Reazioni riuscite: {count}",
-  "poster_chain": "Catena più lunga: {count}"
+  "poster_chain": "Catena più lunga: {count}",
+  "sponsor_support": "Sostieni l'autore",
+  "sponsor_tooltip": "Sostieni lo sviluppo e sblocca i pacchetti avanzati"
 }

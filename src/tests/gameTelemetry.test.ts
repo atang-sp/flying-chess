@@ -188,4 +188,45 @@ describe('createUmamiAdapter', () => {
 
     expect(tracked).toEqual([])
   })
+
+  it('forwards funnel events with their payload', () => {
+    const adapter = new MemoryTelemetryAdapter()
+    const telemetry = createGameTelemetry({ adapter })
+
+    telemetry.trackEvent('intro_view')
+    telemetry.trackEvent('sponsor_click', { placement: 'floating', provider: 'afdian' })
+
+    expect(adapter.events).toEqual([
+      { name: 'intro_view', data: {} },
+      { name: 'sponsor_click', data: { placement: 'floating', provider: 'afdian' } },
+    ])
+  })
+
+  it('leaves game lifecycle counting to startGame and finishGame', () => {
+    const adapter = new MemoryTelemetryAdapter()
+    const telemetry = createGameTelemetry({ adapter })
+
+    // 直接调 trackEvent 不能污染漏斗分子
+    telemetry.trackEvent('game_started')
+    telemetry.trackEvent('game_completed')
+
+    expect(adapter.events).toEqual([])
+
+    telemetry.startGame()
+    telemetry.finishGame('completed')
+
+    expect(adapter.events.map(event => event.name)).toEqual(['game_started', 'game_completed'])
+  })
+
+  it('never throws when a funnel adapter fails', () => {
+    const telemetry = createGameTelemetry({
+      adapter: {
+        track: () => {
+          throw new Error('adapter exploded')
+        },
+      },
+    })
+
+    expect(() => telemetry.trackEvent('share_clicked', { channel: 'native' })).not.toThrow()
+  })
 })

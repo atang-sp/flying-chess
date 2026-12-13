@@ -3,9 +3,31 @@ export type GameEndOutcome = 'completed' | 'user_ended' | 'config_import'
 export interface GameTelemetry {
   startGame(): void
   finishGame(outcome: GameEndOutcome): void
+  /**
+   * 漏斗事件：与「一局」的生命周期无关，任何时点都能上报。
+   * 用作变现实验的分子/分母，失败静默忽略。
+   */
+  trackEvent(name: TelemetryEventName, data?: TelemetryEventData): void
 }
 
-export type TelemetryEventName = 'game_started' | 'game_completed'
+/**
+ * 事件名即漏斗。数组顺序就是玩家实际经过的顺序 ——
+ * 相邻两项之比就是这一步的转化率，所以新增事件请顺着这个顺序插。
+ */
+export const TELEMETRY_EVENTS = [
+  'intro_view',
+  'mode_selected',
+  'config_opened',
+  'pack_loaded',
+  'game_started',
+  'game_completed',
+  'poster_generated',
+  'share_clicked',
+  'sponsor_impression',
+  'sponsor_click',
+] as const
+
+export type TelemetryEventName = (typeof TELEMETRY_EVENTS)[number]
 
 export type TelemetryEventData = Readonly<Record<string, string>>
 
@@ -149,9 +171,9 @@ export class MemoryTelemetryAdapter implements TelemetryAdapter {
 export function createGameTelemetry({ adapter }: GameTelemetryOptions): GameTelemetry {
   let activeGame = false
 
-  const track = (name: TelemetryEventName): void => {
+  const track = (name: TelemetryEventName, data: TelemetryEventData = {}): void => {
     try {
-      const result = adapter.track(name, {})
+      const result = adapter.track(name, data)
       void Promise.resolve(result).catch(() => undefined)
     } catch {
       // Telemetry must never interrupt game play.
@@ -181,6 +203,14 @@ export function createGameTelemetry({ adapter }: GameTelemetryOptions): GameTele
         if (outcome === 'completed') {
           track('game_completed')
         }
+      })
+    },
+    trackEvent(name: TelemetryEventName, data: TelemetryEventData = {}): void {
+      safely(() => {
+        // game_started / game_completed 的时序由 startGame / finishGame 独占，
+        // 避免重复计数打乱漏斗。
+        if (name === 'game_started' || name === 'game_completed') return
+        track(name, data)
       })
     },
   }

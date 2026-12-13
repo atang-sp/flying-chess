@@ -954,5 +954,7 @@
   "poster_invitation": "スキャンして一緒に遊ぼう",
   "poster_completed": "もう一局完了。また次のラウンドで！",
   "poster_reactions": "成功したリアクション：{count} 回",
-  "poster_chain": "最長連鎖：{count} 回"
+  "poster_chain": "最長連鎖：{count} 回",
+  "sponsor_support": "開発者を支援",
+  "sponsor_tooltip": "開発を支援して上級コンテンツパックを解除"
 }

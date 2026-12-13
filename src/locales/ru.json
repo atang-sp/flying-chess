@@ -954,5 +954,7 @@
   "poster_invitation": "Сканируйте и играйте вместе",
   "poster_completed": "Ещё одна игра завершена! До следующего раунда!",
   "poster_reactions": "Успешные реакции: {count}",
-  "poster_chain": "Самая длинная цепочка: {count}"
+  "poster_chain": "Самая длинная цепочка: {count}",
+  "sponsor_support": "Поддержать автора",
+  "sponsor_tooltip": "Поддержите разработку и откройте продвинутые наборы"
 }

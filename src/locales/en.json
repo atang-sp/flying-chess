@@ -954,5 +954,7 @@
   "poster_invitation": "Scan to play together",
   "poster_completed": "Another game completed. See you next round!",
   "poster_reactions": "Successful reactions: {count}",
-  "poster_chain": "Longest chain: {count}"
+  "poster_chain": "Longest chain: {count}",
+  "sponsor_support": "Support the dev",
+  "sponsor_tooltip": "Support development and unlock advanced content packs"
 }

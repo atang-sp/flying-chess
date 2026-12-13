@@ -954,5 +954,7 @@
   "poster_invitation": "Scannen und zusammen spielen",
   "poster_completed": "Noch eine Partie geschafft! Bis zur nächsten Runde!",
   "poster_reactions": "Erfolgreiche Reaktionen: {count}",
-  "poster_chain": "Längste Kette: {count}"
+  "poster_chain": "Längste Kette: {count}",
+  "sponsor_support": "Entwickler unterstützen",
+  "sponsor_tooltip": "Unterstütze die Entwicklung und schalte erweiterte Pakete frei"
 }

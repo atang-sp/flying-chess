@@ -34,6 +34,7 @@
     saveVictoryConfig,
   } from '../utils/cache'
   import { storageRevision } from '../services/syncRuntime'
+  import { gameTelemetry } from '../services/gameTelemetry'
   import { SecureRandom } from '../utils/secureRandom'
   import { devLog } from '../utils/logger'
   import {
@@ -276,6 +277,7 @@
   }
 
   const selectMode = (mode: GameMode) => {
+    gameTelemetry.trackEvent('mode_selected', { mode })
     selectedMode.value = mode
     emit('mode-selected', mode)
   }
@@ -330,6 +332,9 @@
     animateParticles()
     updatePlayerNames() // 初始化玩家名称
 
+    // 所有漏斗事件的分母。
+    gameTelemetry.trackEvent('intro_view')
+
     // 监听玩家设置更新事件
     window.addEventListener('playerSettingsUpdated', handlePlayerSettingsUpdate as EventListener)
     devLog('IntroPage: 已注册玩家设置更新监听器')
@@ -347,6 +352,11 @@
     // 移除事件监听器
     window.removeEventListener('playerSettingsUpdated', handlePlayerSettingsUpdate as EventListener)
     devLog('IntroPage: 已移除玩家设置更新监听器')
+  })
+
+  // 进阶设置打开 = 玩家在找"不同的玩法"，这是内容包付费的意向信号。
+  watch(advancedOpen, open => {
+    if (open) gameTelemetry.trackEvent('config_opened', { mode: selectedMode.value })
   })
 
   const initParticles = () => {
