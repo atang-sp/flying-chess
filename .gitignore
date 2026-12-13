@@ -33,3 +33,6 @@ coverage
 
 *.tsbuildinfo
 supabase/.temp/
+
+# agentty 本地状态（记忆、线程、凭据），不应进库
+.agentty/

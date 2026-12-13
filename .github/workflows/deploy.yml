@@ -79,6 +79,8 @@ jobs:
           VITE_UMAMI_SCRIPT_URL: ${{ vars.UMAMI_SCRIPT_URL }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || vars.VITE_SUPABASE_ANON_KEY }}
+          # 可选：留空则赞助入口自动隐藏（settings 里不配也不会让构建失败）
+          VITE_SPONSOR_URL: ${{ vars.VITE_SPONSOR_URL }}
         run: npm run build
 
       - name: Setup Pages
