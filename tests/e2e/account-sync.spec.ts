@@ -140,7 +140,7 @@ test('restored login applies cloud settings to the visible app without an upload
     )
     .toEqual([80, ['Cloud Alice', 'Cloud Bob']])
   await expect(page.locator('.name-input').first()).toHaveValue('Cloud Alice')
-  await page.locator('.auth-btn').click()
+  await page.locator('[data-testid="account-entry"]:visible').first().click()
   await expect(page.getByRole('dialog')).toContainText('同步完成')
   await page.waitForTimeout(1800)
   expect(server.writes()).toBeLessThanOrEqual(3)
@@ -167,7 +167,7 @@ test('manual sync reports offline failure and recovers while retaining the curre
   page,
 }) => {
   const server = await prepare(page)
-  await page.locator('.auth-btn').click()
+  await page.locator('[data-testid="account-entry"]:visible').first().click()
   await expect(page.getByRole('dialog')).toContainText('同步完成')
   server.offline(true)
   await page.getByRole('button', { name: '立即同步' }).click()
@@ -182,7 +182,7 @@ test('manual sync reports offline failure and recovers while retaining the curre
   await page.getByRole('button', { name: /生成惩罚组合/ }).click()
   await page.getByRole('button', { name: /开始游戏/ }).click()
   await expect(page.locator('.game-board')).toBeVisible()
-  await page.locator('.auth-btn').click()
+  await page.locator('[data-testid="account-entry"]:visible').first().click()
   await expect(page.getByRole('button', { name: '退出登录' })).toBeDisabled()
   await page.getByRole('button', { name: '立即同步' }).click()
   await expect(page.getByRole('dialog')).toContainText('同步完成')
@@ -198,7 +198,7 @@ test('a wrong password does not create an account and password recovery has a se
     if (request.url().includes('/signup')) registrations++
   })
   await prepare(page, false)
-  await page.locator('.auth-btn').click()
+  await page.locator('[data-testid="account-entry"]:visible').first().click()
   await page.getByRole('button', { name: '使用邮箱密码' }).click()
   await page.getByPlaceholder('邮箱').fill('account-test@example.invalid')
   await page.getByPlaceholder('密码（至少 6 位）').fill('wrong-password')
