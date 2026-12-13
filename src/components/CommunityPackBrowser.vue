@@ -11,6 +11,7 @@
     type CommunityCatalogEntry,
     type CommunityPack,
   } from '../services/communityPacks'
+  import { gameTelemetry } from '../services/gameTelemetry'
 
   const { t, locale } = useI18n()
 
@@ -26,6 +27,12 @@
     status.value = t('community_validating')
     try {
       const pack = await loadRemoteCommunityPack(url)
+      gameTelemetry.trackEvent('pack_loaded', {
+        pack: pack.id,
+        // 目录内 = 内置供给；custom = 玩家自己传的链接。
+        // 后者占比高，说明该做投稿后台了。
+        channel: catalog.value.some(entry => entry.packUrl === url) ? 'catalog' : 'custom',
+      })
       emit('apply', pack)
       status.value = t('community_loaded', { title: getLocalizedPackTitle(pack, locale.value) })
     } catch (error) {

@@ -34,6 +34,8 @@
     saveVictoryConfig,
   } from '../utils/cache'
   import { storageRevision } from '../services/syncRuntime'
+  import { gameTelemetry } from '../services/gameTelemetry'
+  import { supportsWebRtc, isEmbeddedBrowser } from '../utils/environment'
   import { SecureRandom } from '../utils/secureRandom'
   import { devLog } from '../utils/logger'
   import {
@@ -43,6 +45,8 @@
     SUPPORTED_LANGUAGES,
   } from '../utils/locale'
   import VersionDisplay from './VersionDisplay.vue'
+  import EmbeddedBrowserNotice from './EmbeddedBrowserNotice.vue'
+  import SoloDemo from './SoloDemo.vue'
   import SponsorButton from './SponsorButton.vue'
   import PartySceneSelector from './PartySceneSelector.vue'
   import VictoryConfigPanel from './VictoryConfig.vue'
@@ -92,6 +96,11 @@
   const applicationVersion = VERSION
   const selectedScenePreset = ref<PartyScenePreset | 'default'>('default')
   const multiDeviceMode = ref(false)
+  // 手柄模式靠 WebRTC 直连；环境不支持时就别让用户打开一个注定失败的开关。
+  const webRtcSupported = supportsWebRtc()
+  // 应用内浏览器里凑不齐人，试玩入口要提到主位。
+  const embeddedBrowser = isEmbeddedBrowser()
+  const demoOpen = ref(false)
   const advancedOpen = ref(false)
   const achievementsOpen = ref(false)
   const victoryConfig = ref<VictoryConfig>(loadVictoryConfig())
@@ -276,6 +285,7 @@
   }
 
   const selectMode = (mode: GameMode) => {
+    gameTelemetry.trackEvent('mode_selected', { mode })
     selectedMode.value = mode
     emit('mode-selected', mode)
   }
@@ -330,6 +340,9 @@
     animateParticles()
     updatePlayerNames() // 初始化玩家名称
 
+    // 所有漏斗事件的分母。
+    gameTelemetry.trackEvent('intro_view')
+
     // 监听玩家设置更新事件
     window.addEventListener('playerSettingsUpdated', handlePlayerSettingsUpdate as EventListener)
     devLog('IntroPage: 已注册玩家设置更新监听器')
@@ -347,6 +360,11 @@
     // 移除事件监听器
     window.removeEventListener('playerSettingsUpdated', handlePlayerSettingsUpdate as EventListener)
     devLog('IntroPage: 已移除玩家设置更新监听器')
+  })
+
+  // 进阶设置打开 = 玩家在找"不同的玩法"，这是内容包付费的意向信号。
+  watch(advancedOpen, open => {
+    if (open) gameTelemetry.trackEvent('config_opened', { mode: selectedMode.value })
   })
 
   const initParticles = () => {
@@ -421,6 +439,8 @@
 
     <!-- 主内容 -->
     <div class="intro-content">
+      <EmbeddedBrowserNotice />
+
       <!-- 语言选择器 / Language Switcher -->
       <!-- 语言选择器 / Language Switcher -->
       <div class="language-switcher" data-testid="language-switcher">
@@ -646,6 +666,17 @@
           </div>
         </div>
         <div class="action-buttons-group">
+          <!-- 应用内浏览器里凑不齐人，试玩才是真正的主入口 -->
+          <button
+            v-if="embeddedBrowser"
+            class="btn btn-primary solo-demo-btn"
+            data-testid="solo-demo-cta"
+            @click="demoOpen = true"
+          >
+            <Dices :size="20" />
+            <span class="btn-text">{{ $t('demo_cta') }}</span>
+          </button>
+
           <!-- 一键快速开局 -->
           <button
             class="btn btn-primary quick-start-btn"
@@ -675,6 +706,16 @@
               }}
             </span>
           </button>
+
+          <button
+            v-if="!embeddedBrowser"
+            class="btn btn-secondary solo-demo-btn"
+            data-testid="solo-demo-cta"
+            @click="demoOpen = true"
+          >
+            <Dices :size="18" />
+            <span class="btn-text">{{ $t('demo_cta') }}</span>
+          </button>
         </div>
 
         <p
@@ -701,6 +742,17 @@
         @close="achievementsOpen = false"
       />
 
+      <SoloDemo
+        :open="demoOpen"
+        @close="demoOpen = false"
+        @play-real="
+          () => {
+            demoOpen = false
+            startGame()
+          }
+        "
+      />
+
       <details v-if="selectedMode === 'party'" class="scene-options">
         <summary>
           {{ $t('party_scene_title') }} · {{ $t(`party_scene_${selectedScenePreset}_title`) }}
@@ -720,6 +772,7 @@
         </summary>
         <div v-if="selectedMode === 'party'" class="multi-device-toggle">
           <button
+            v-if="webRtcSupported"
             class="mode-card"
             :class="{ 'mode-card--active': multiDeviceMode }"
             @click="multiDeviceMode = !multiDeviceMode"
@@ -728,6 +781,9 @@
             <span class="mode-card__title">{{ $t('multi_device_mode') }}</span>
             <span class="mode-card__desc">{{ $t('multi_device_desc') }}</span>
           </button>
+          <p v-else class="multi-device-unavailable" data-testid="multi-device-unavailable">
+            {{ $t('multi_device_unavailable') }}
+          </p>
         </div>
         <VictoryConfigPanel
           v-if="selectedMode === 'party'"
@@ -2376,6 +2432,18 @@
     opacity: 0.6;
   }
 
+  .multi-device-unavailable {
+    max-width: 320px;
+    margin: 0 auto;
+    padding: 0.6rem 0.8rem;
+    border: 1px dashed #cbaa6355;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: #cfdbd1;
+    text-align: center;
+  }
+
   .intro-page {
     padding-top: 64px;
   }
@@ -2545,7 +2613,8 @@
       gap: 0.5rem;
     }
     .quick-start-btn,
-    .start-btn {
+    .start-btn,
+    .solo-demo-btn {
       min-height: 44px;
       padding: 0.6rem;
     }

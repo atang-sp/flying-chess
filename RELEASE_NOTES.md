@@ -1,5 +1,59 @@
 # 飞行棋 Release Notes
 
+## v1.22.0 — 变现漏斗、玩法内容外置与应用内浏览器降级（2026-12-13）
+
+这一版的出发点是一组真实数据：Umami 90 天内 `game_started` 9,180 → `game_completed` 928，
+**完成率 10.1%**；同时 ios-webview 19% + chromium-webview 18%，约四成访客来自应用内浏览器。
+下面的改动都是对症的。
+
+### 玩法内容外置（P0）
+
+- 10 种语言的玩法内容从 `sharedConfig.ts` 迁到 `packages/game-core/src/content/<lang>.json`，`sharedConfig.ts` 从 **3196 行降到 1639 行**。加一条工具、改一句罚词、上一套新内容包只需改 JSON，不再需要发版。
+- 新增 `localeContent.ts` 作为 JSON → `LocaleContent` 的唯一转换点，构建一次并缓存；标准配置（经典局默认）由 `content/zh.json` 投影而来。
+- 迁移用**重构前的代码逐字段比对**验证：10 种语言 + 4 个语言前缀回落场景，含对象键顺序，全部完全一致。
+- 新增不变量测试：槽位跨语言对齐（`punishmentLocalization` 按 `Object.keys` 下标映射，错位即翻译串台）、`compatibleBodyParts` 只引用本语言存在的部位、10 种语言工具列表互不相同（防某语言漏翻译直接抄了别的）。
+- JSON 导入带 `with { type: 'json' }`：Vite 与 vitest 不要求，但 Playwright 的 Node ESM loader 会报错。
+
+### 变现漏斗埋点（P0）
+
+- `gameTelemetry` 新增 `trackEvent` 与 `TELEMETRY_EVENTS` 事件名表，补齐 intro_view / mode_selected / config_opened / pack_loaded / game_ended / poster_generated / share_clicked / solo_demo / sponsor_impression / sponsor_click。数组顺序即玩家实际经过顺序，相邻两项之比就是转化率。
+- `game_started` / `game_completed` 的时序仍由 `startGame` / `finishGame` 独占，直接调 `trackEvent` 传这两个名字会被丢弃，避免重复计数把漏斗打歪。
+- `pack_loaded` 带 `channel: catalog | custom`，用来判断要不要做 UGC 投稿后台。
+- 赞助**曝光与点击分开上报**：曝光高点击低 = 位置或文案问题；曝光低 = 根本没人走到那。两者修法完全不同。
+
+### 放弃局恢复上报（P0）
+
+- 此前 `finishGame('user_ended')` 完全静默，无法区分“主动放弃”和“webview 挂后台被杀”—— 这两种情况修法完全相反。
+- 非完成局现在发 `game_ended`，带 `outcome` 与 `duration_bucket` / `turn_count_bucket`。分桶而非原始值：能回答“游戏是不是太长”，又不会退化成行为追踪。时钟可注入，边界有测试。
+
+### 3 分钟单人样本局（P0）
+
+- 流量主要是单条推文带来的、在应用内浏览器里点开的孤立访客，他们凑不齐 2–8 人，于是根本进不到核心循环。新增单人试玩：掷骰 → 走格 → 抽**真实**惩罚（`generatePunishmentCombinations`）→ 引导组局。
+- 刻意不是一种游戏模式：不写本地进度与成就、不上报 `game_started`/`game_completed`，只用独立 `solo_demo` 事件。
+- 除起点终点外每格都是惩罚格 —— 原本 8 格只放 3 个惩罚格，存在“掷出 3 再掷 4 直接冲线”的路径，能走完试玩却一次惩罚也没看到。
+- 入口按渠道调整：应用内浏览器里它是主按钮且排第一，普通浏览器里是次要按钮排在最后。
+
+### 应用内浏览器降级（P0）
+
+- 新增 `utils/environment.ts`：识别 Twitter / 微信 / QQ / Facebook / Instagram / LINE / Android WebView，并探测 standalone 与 WebRTC。
+- 关键约束是**别误伤真浏览器**：Chromium Custom Tabs 不带 `; wv)` 标记，MiuiBrowser、iOS Safari、Android Chrome 均有专门用例锁住不被误判。
+- 首页提示条说明受限能力并提供复制链接（**裁掉 query 与 hash**，不转发房间令牌）；clipboard 被拒时把链接直接摆出来让用户手动选，而不是静默失败。
+- 多设备手柄按 WebRTC **能力**判断，不支持就把开关换成说明文字，而不是让用户打开一个注定失败的开关。
+- 海报：`navigator.share` 不可用时补“长按图片保存”提示 —— 原本只靠 `download` 属性，在 webview 里点了没反应。
+
+### 赞助入口改为失败关闭（P1）
+
+- 由“一个 flag + 一个占位链接”改为“一个 URL 推导全部”：是否显示、渠道、地址全部派生。空值、非 https、含占位词（placeholder / example.com / your- / changeme / todo）一律自动隐藏，**占位链接上线在结构上不可能发生**。
+- 渠道支持爱发电 / 面包多；Stripe 将本产品内容类别列为 Restricted Business，不应使用。
+- 支持 `VITE_SPONSOR_URL` 注入，并已接入 `deploy.yml` 的构建步骤。
+
+### 工具与工程
+
+- 新增 `scripts/umami-report.mjs`：从 Umami Cloud 或自托管实例拉取产品指标并输出周报（`--days` / `--json` / `UMAMI_BASE`）。Umami Cloud 的 API access 是 Pro 专属，自托管免费且有完整 API。
+- `.agentty/` 加入 `.gitignore`。
+
+---
+
 ## v1.21.5 — 移动端惩罚配置等号加号可见性修复与图标按钮盒模型加固（2026-10-13）
 
 - 修复 iPhone 13 (iOS WebKit) 等移动端设备上，惩罚设置中工具、部位、姿势模块右上角等号（`=`）与加号（`+`）按钮内容不可见的问题。

@@ -1,0 +1,244 @@
+{
+  "punishmentConfig": {
+    "tools": {
+      "手掌": {
+        "intensity": 2,
+        "ratio": 8,
+        "name": "手掌"
+      },
+      "尺子": {
+        "intensity": 3,
+        "ratio": 8,
+        "name": "尺子"
+      },
+      "木板": {
+        "intensity": 5,
+        "ratio": 8,
+        "name": "木板"
+      },
+      "藤条": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "藤条"
+      },
+      "戒尺": {
+        "intensity": 5,
+        "ratio": 8,
+        "name": "戒尺"
+      },
+      "小红": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "小红"
+      },
+      "小绿": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "小绿"
+      },
+      "热熔胶": {
+        "intensity": 9,
+        "ratio": 6,
+        "name": "热熔胶"
+      },
+      "数据线": {
+        "intensity": 9,
+        "ratio": 8,
+        "name": "数据线"
+      },
+      "发刷": {
+        "intensity": 5,
+        "ratio": 8,
+        "name": "发刷"
+      },
+      "皮拍": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "皮拍"
+      },
+      "亚克力板": {
+        "intensity": 7,
+        "ratio": 6,
+        "name": "亚克力板"
+      }
+    },
+    "bodyParts": {
+      "屁股": {
+        "sensitivity": 10,
+        "ratio": 80,
+        "name": "屁股"
+      },
+      "后背": {
+        "sensitivity": 7,
+        "ratio": 5,
+        "name": "后背"
+      },
+      "大腿": {
+        "sensitivity": 5,
+        "ratio": 5,
+        "name": "大腿"
+      },
+      "臀缝": {
+        "sensitivity": 2,
+        "ratio": 5,
+        "name": "臀缝"
+      },
+      "手心": {
+        "sensitivity": 2,
+        "ratio": 5,
+        "name": "手心"
+      }
+    },
+    "positions": {
+      "站立": {
+        "ratio": 20,
+        "compatibleBodyParts": ["屁股", "后背", "大腿", "臀缝", "手心"],
+        "name": "站立"
+      },
+      "手扶墙": {
+        "ratio": 20,
+        "compatibleBodyParts": ["屁股", "后背", "大腿", "臀缝"],
+        "name": "手扶墙"
+      },
+      "趴在桌子上": {
+        "ratio": 20,
+        "compatibleBodyParts": ["屁股", "后背", "大腿", "臀缝"],
+        "name": "趴在桌子上"
+      },
+      "手抓膝盖": {
+        "ratio": 20,
+        "compatibleBodyParts": ["屁股", "大腿", "臀缝"],
+        "name": "手抓膝盖"
+      },
+      "跪趴": {
+        "ratio": 20,
+        "compatibleBodyParts": ["屁股", "后背", "大腿", "臀缝"],
+        "name": "跪趴"
+      }
+    },
+    "minStrikes": 10,
+    "maxStrikes": 30,
+    "step": 5,
+    "maxTakeoffFailures": 5,
+    "doublePunishmentChance": 20
+  },
+  "standardTraps": [
+    {
+      "name": "晾臀机关",
+      "description": "晾臀5分钟"
+    },
+    {
+      "name": "随机惩罚机关",
+      "description": "由上一个被惩罚的玩家使用任意工具惩罚屁股，必须自己请罚，大声说出\"请xxx打我的屁股\""
+    }
+  ],
+  "partyTraps": [
+    {
+      "name": "晾臀机关",
+      "description": "晾臀5分钟",
+      "trapVariant": "text"
+    },
+    {
+      "name": "请罚机关",
+      "description": "必须自己请罚，大声说出\"请打我的屁股\"",
+      "trapVariant": "text"
+    },
+    {
+      "name": "全员机关",
+      "description": "所有人站成一排，由踩到机关的人依次用手掌打每人屁股 3 下",
+      "trapVariant": "all_players"
+    },
+    {
+      "name": "全员猜拳",
+      "description": "所有人参加反应速度测试，最快者获得一次免罚",
+      "trapVariant": "mini_game_reaction"
+    },
+    {
+      "name": "记忆翻牌",
+      "description": "记住三张图案的顺序；失败者下一次惩罚加倍",
+      "trapVariant": "mini_game_memory"
+    },
+    {
+      "name": "快速问答",
+      "description": "在倒计时内完成题目；超时者下一次惩罚加倍",
+      "trapVariant": "mini_game_quiz"
+    },
+    {
+      "name": "二选一",
+      "description": "选择你的命运",
+      "trapVariant": "choice",
+      "choiceA": "用手掌打屁股 15 下",
+      "choiceB": "保持跪趴姿势 2 分钟"
+    },
+    {
+      "name": "高风险二选一",
+      "description": "选择你的命运",
+      "trapVariant": "choice",
+      "choiceA": "用藤条打屁股 10 下",
+      "choiceB": "后退 5 格"
+    },
+    {
+      "name": "轮盘机关",
+      "description": "命运轮盘！随机选一名玩家接受惩罚——不一定是你哦",
+      "trapVariant": "roulette"
+    },
+    {
+      "name": "共难轮盘",
+      "description": "命运轮盘！随机选一名玩家，和你一起用手掌互打屁股 5 下",
+      "trapVariant": "roulette"
+    }
+  ],
+  "partyQaQuestions": {
+    "warmup": [
+      "你的安全词是什么？",
+      "你觉得最疼的工具是什么？",
+      "你第一次接触 SP 是什么时候？",
+      "你被打的时候会叫出声吗？",
+      "你更怕疼还是更怕痒？",
+      "你能承受的最高强度工具是什么？",
+      "你有没有一个特别想尝试的惩罚姿势？",
+      "你觉得被打之前的等待和被打本身哪个更紧张？"
+    ],
+    "heating": [
+      "描述一次印象最深的惩罚经历",
+      "你最不能接受的惩罚方式是什么？",
+      "你被打哭过吗？是什么情况？",
+      "你有被罚站或罚跪过吗？感受如何？",
+      "你被惩罚后需要多长时间恢复？",
+      "你有没有在惩罚中途想喊安全词的时候？",
+      "你觉得惩罚前的\"数罪\"环节有必要吗？"
+    ],
+    "finale": [
+      "你更喜欢被惩罚还是惩罚别人？",
+      "你理想中的 SP 关系是什么样的？",
+      "你希望日常相处中也有惩罚元素吗？",
+      "你愿意为对方破例的底线是什么？",
+      "你觉得惩罚中最重要的是疼痛感还是仪式感？",
+      "如果可以设计一个完美的惩罚场景，你会怎么设计？"
+    ]
+  },
+  "partyDareInstructions": {
+    "warmup": [
+      "闭眼，让任意一人用一种工具轻触你的手背，猜是什么工具",
+      "模仿被打时最常有的表情，保持 10 秒",
+      "给左边的人按摩肩膀 30 秒",
+      "用最严厉的语气对右边的人说\"你给我过来\"",
+      "站起来展示一个受罚姿势，保持 15 秒"
+    ],
+    "heating": [
+      "让右边的人选择你下一轮的受罚姿势",
+      "闭眼伸出手心，让任意一人用手掌轻拍 3 下，猜是谁",
+      "选一个人，互相对视 30 秒不许笑",
+      "模仿求饶的样子，要足够真诚让其他人满意",
+      "跟右边的人交换棋盘位置"
+    ],
+    "finale": [
+      "让所有人投票选出本局\"最能忍\"的玩家",
+      "选一个人，用你选择的工具在对方手背上轻敲 5 下",
+      "做一次标准的请罚礼仪：主动说出自己想被用什么工具打哪里",
+      "让左边的人用手掌轻打你手心 3 下，你不能缩手",
+      "描述你心目中最完美的惩罚，其他人投票要不要现在执行"
+    ]
+  },
+  "defaultPlayerName": "玩家{index}"
+}

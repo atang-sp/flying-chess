@@ -1,6 +1,6 @@
 {
   "name": "ludo-vue-demo",
-  "version": "1.21.5",
+  "version": "1.22.0",
   "private": true,
   "workspaces": [
     "packages/*",
@@ -65,7 +65,7 @@
     "qrcode": "^1.5.4",
     "three": "^0.178.0",
     "vue": "^3.5.13",
-    "vue-i18n": "^9.14.5"
+    "vue-i18n": "^11.4.29"
   },
   "overrides": {
     "brace-expansion": "5.0.9",
@@ -97,6 +97,6 @@
     "vite-plugin-vue-devtools": "^7.7.2",
     "vitest": "^4.0.18",
     "vue-tsc": "^3.2.5",
-    "ws": "^8.22.0"
+    "ws": "^8.23.2"
   }
 }

@@ -1,17 +1,30 @@
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, onMounted } from 'vue'
+  import { useI18n } from 'vue-i18n'
   import { Coffee } from '@lucide/vue'
   import { SPONSOR_CONFIG } from '../config/sponsorConfig'
+  import { gameTelemetry } from '../services/gameTelemetry'
 
   const props = defineProps<{ inline?: boolean }>()
 
+  const { t } = useI18n()
+
   const isEnabled = computed(() => SPONSOR_CONFIG.enabled)
-  const link = computed(() => SPONSOR_CONFIG.stripePaymentLink)
+  const placement = computed(() => (props.inline ? 'inline' : 'floating'))
+
+  // 曝光和点击分开上报：曝光高点击低说明位置/文案有问题，
+  // 曝光低说明根本没人走到这里。两者的修法完全不同。
+  onMounted(() => {
+    if (!isEnabled.value) return
+    gameTelemetry.trackEvent('sponsor_impression', { placement: placement.value })
+  })
 
   const handleClick = () => {
-    if (link.value) {
-      window.open(link.value, '_blank', 'noopener,noreferrer')
-    }
+    gameTelemetry.trackEvent('sponsor_click', {
+      placement: placement.value,
+      provider: SPONSOR_CONFIG.provider,
+    })
+    window.open(SPONSOR_CONFIG.url, '_blank', 'noopener,noreferrer')
   }
 </script>
 
@@ -20,11 +33,12 @@
     v-if="isEnabled"
     class="sponsor-btn"
     :class="{ 'is-inline': props.inline }"
-    title="赞助开发者"
+    type="button"
+    :title="t('sponsor_tooltip')"
     @click="handleClick"
   >
-    <Coffee :size="18" class="sponsor-icon" />
-    <span class="sponsor-text">支持作者</span>
+    <Coffee :size="18" class="sponsor-icon" aria-hidden="true" />
+    <span class="sponsor-text">{{ t('sponsor_support') }}</span>
   </button>
 </template>
 

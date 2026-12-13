@@ -274,16 +274,21 @@ test('selects and starts party mode with anonymous mode telemetry', async ({ pag
 
   await expect
     .poll(async () => (await getTelemetryEvents(page)).map(event => event.name))
-    .toEqual(['game_started'])
+    .toContain('game_started')
 
   const events = await getTelemetryEvents(page)
+  // 只断言对局生命周期那一段：intro_view / mode_selected 等漏斗事件会并行产生。
+  expect(events.map(e => e.name).filter(name => name.startsWith('game_'))).toEqual(['game_started'])
+
   for (const event of events) {
-    expect(event.data).toEqual({})
     expect(event.data).not.toHaveProperty('player_name')
     expect(event.data).not.toHaveProperty('punishment')
     expect(event.data).not.toHaveProperty('duration_ms')
     expect(event.data).not.toHaveProperty('turn_count')
   }
+
+  // 非生命周期的漏斗事件只允许带分类字段 —— 当前只有模式选择。
+  expect(events.find(e => e.name === 'mode_selected')?.data).toEqual({ mode: 'party' })
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('flying-chess-game-mode')))
     .toBe(JSON.stringify({ mode: 'party', rulesetVersion: 'party_v3' }))
@@ -1556,9 +1561,20 @@ test('tracks the anonymous completed-game lifecycle and play again in order', as
   await expect(page.getByRole('heading', { name: '游戏设置' })).toBeVisible()
   await expect
     .poll(async () => (await getTelemetryEvents(page)).map(event => event.name))
-    .toEqual(['game_started', 'game_completed'])
+    .toContain('game_completed')
 
   const events = await getTelemetryEvents(page)
+  // 只断言对局生命周期那一段：intro_view 等漏斗事件会与之并行产生。
+  expect(events.map(event => event.name).filter(name => name.startsWith('game_'))).toEqual([
+    'game_started',
+    'game_completed',
+  ])
+
+  // 完成局带时长与回合分桶（分桶而非原始值），但绝不能带玩家内容。
+  const completed = events.find(event => event.name === 'game_completed')
+  expect(completed?.data.duration_bucket).toBeTruthy()
+  expect(completed?.data.turn_count_bucket).toBeTruthy()
+
   const serializedEvents = JSON.stringify(events)
   expect(serializedEvents).not.toContain('机密玩家姓名')
 })
@@ -1573,7 +1589,12 @@ test('tracks ending a paused game as user_ended', async ({ page }, testInfo) => 
   await expect(page.getByRole('heading', { name: '游戏设置' })).toBeVisible()
 
   const events = await getTelemetryEvents(page)
-  expect(events.map(e => e.name)).toEqual(['game_started'])
+  expect(events.map(e => e.name).filter(name => name.startsWith('game_'))).toEqual([
+    'game_started',
+    'game_ended',
+  ])
+  // 放弃与完成必须能区分，否则无法判断玩家是在第几步退出的。
+  expect(events.find(e => e.name === 'game_ended')?.data.outcome).toBe('user_ended')
 })
 
 test('tracks a successful in-game configuration import as config_import', async ({
@@ -1608,7 +1629,11 @@ test('tracks a successful in-game configuration import as config_import', async 
     .toBe(false)
 
   const events = await getTelemetryEvents(page)
-  expect(events.map(e => e.name)).toEqual(['game_started'])
+  expect(events.map(e => e.name).filter(name => name.startsWith('game_'))).toEqual([
+    'game_started',
+    'game_ended',
+  ])
+  expect(events.find(e => e.name === 'game_ended')?.data.outcome).toBe('config_import')
 
   const serializedEvents = JSON.stringify(events)
   expect(serializedEvents).not.toContain('导入姓名甲')

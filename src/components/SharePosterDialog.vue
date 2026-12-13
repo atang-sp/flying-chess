@@ -3,6 +3,7 @@
   import { useI18n } from 'vue-i18n'
   import { Download, Share2, X } from '@lucide/vue'
   import { canSharePoster, createSharePoster } from '../services/sharePoster'
+  import { gameTelemetry } from '../services/gameTelemetry'
 
   const props = defineProps<{ open: boolean; title: string; lines: readonly string[] }>()
   const emit = defineEmits<{ close: [] }>()
@@ -18,6 +19,8 @@
   const error = ref('')
   const shareAvailable = computed(() => posterFile.value && canSharePoster(posterFile.value))
   let revision = 0
+  // 海报会因勾选昵称反复重绘，一次打开只算一次生成。
+  let generatedReported = false
 
   function clearPreview() {
     previewUrl.value = ''
@@ -43,6 +46,10 @@
         type: 'image/png',
       })
       previewUrl.value = poster.dataUrl
+      if (!generatedReported) {
+        generatedReported = true
+        gameTelemetry.trackEvent('poster_generated')
+      }
     } catch {
       if (current === revision) error.value = t('poster_failed')
     } finally {
@@ -56,6 +63,7 @@
       if (open) {
         nickname.value = ''
         includeNickname.value = false
+        generatedReported = false
         await nextTick()
         if (props.open && !dialog.value?.open) dialog.value?.showModal()
       } else {
@@ -81,6 +89,7 @@
 
   function savePoster() {
     if (!posterFile.value || !previewUrl.value) return
+    gameTelemetry.trackEvent('share_clicked', { channel: 'download' })
     const link = document.createElement('a')
     link.href = previewUrl.value
     link.download = posterFile.value.name
@@ -96,6 +105,7 @@
     try {
       // The PNG is ready before the click, preserving native user activation.
       await navigator.share({ files: [posterFile.value] })
+      gameTelemetry.trackEvent('share_clicked', { channel: 'native' })
     } catch (reason) {
       if (!(reason instanceof DOMException && reason.name === 'AbortError')) {
         error.value = t('poster_share_failed')
@@ -159,6 +169,11 @@
         {{ $t('poster_retry') }}
       </button>
     </footer>
+    <!-- 应用内浏览器常常忽略 download 属性，保存按钮看起来"没反应"。
+         与其静默失败，不如直接告诉用户怎么把图存下来。 -->
+    <p v-if="posterFile && !shareAvailable" class="poster-save-hint">
+      {{ $t('poster_save_hint') }}
+    </p>
   </dialog>
 </template>
 
@@ -195,6 +210,11 @@
   p {
     color: #cfdbd1;
     font-size: 0.85rem;
+  }
+  .poster-save-hint {
+    margin-top: 0.6rem;
+    font-size: 0.75rem;
+    opacity: 0.75;
   }
   img {
     display: block;

@@ -16,7 +16,10 @@ concurrency:
 jobs:
   quality:
     name: Quality
-    runs-on: ubuntu-latest
+    # 不要用 ubuntu-latest：它已经滑到 26.04，而当前 Playwright 版本
+    # 在那里装不了 chrome/webkit/ffmpeg（"does not support ubuntu26.04-x64"）。
+    # 锁到 24.04 保证可重现；升级 Playwright 后再考虑放宽。
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
@@ -57,7 +60,7 @@ jobs:
 
   browser-e2e:
     name: Browser E2E
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
@@ -89,7 +92,7 @@ jobs:
 
   mobile-webkit-smoke:
     name: Mobile WebKit Smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
 
@@ -123,7 +126,7 @@ jobs:
 
   room-server-operability:
     name: Room Server Operability
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout

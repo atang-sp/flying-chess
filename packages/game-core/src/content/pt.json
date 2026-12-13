@@ -1,0 +1,215 @@
+{
+  "punishmentConfig": {
+    "tools": {
+      "Mão": {
+        "intensity": 2,
+        "ratio": 8,
+        "name": "Mão"
+      },
+      "Régua": {
+        "intensity": 3,
+        "ratio": 8,
+        "name": "Régua"
+      },
+      "Tábua": {
+        "intensity": 5,
+        "ratio": 8,
+        "name": "Tábua"
+      },
+      "Vara": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "Vara"
+      },
+      "Palmatória": {
+        "intensity": 5,
+        "ratio": 8,
+        "name": "Palmatória"
+      },
+      "Chicote vermelho": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "Chicote vermelho"
+      },
+      "Chicote verde": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "Chicote verde"
+      },
+      "Cola quente": {
+        "intensity": 9,
+        "ratio": 6,
+        "name": "Cola quente"
+      },
+      "Cabo": {
+        "intensity": 9,
+        "ratio": 8,
+        "name": "Cabo"
+      },
+      "Escova": {
+        "intensity": 5,
+        "ratio": 8,
+        "name": "Escova"
+      },
+      "Palmatória de couro": {
+        "intensity": 7,
+        "ratio": 8,
+        "name": "Palmatória de couro"
+      },
+      "Acrílico": {
+        "intensity": 7,
+        "ratio": 6,
+        "name": "Acrílico"
+      }
+    },
+    "bodyParts": {
+      "Bumbum": {
+        "sensitivity": 10,
+        "ratio": 80,
+        "name": "Bumbum"
+      },
+      "Costas": {
+        "sensitivity": 7,
+        "ratio": 5,
+        "name": "Costas"
+      },
+      "Coxas": {
+        "sensitivity": 5,
+        "ratio": 5,
+        "name": "Coxas"
+      },
+      "Fenda": {
+        "sensitivity": 2,
+        "ratio": 5,
+        "name": "Fenda"
+      },
+      "Palmas": {
+        "sensitivity": 2,
+        "ratio": 5,
+        "name": "Palmas"
+      }
+    },
+    "positions": {
+      "Em pé": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Bumbum", "Costas", "Coxas", "Fenda", "Palmas"],
+        "name": "Em pé"
+      },
+      "Na parede": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Bumbum", "Costas", "Coxas", "Fenda"],
+        "name": "Na parede"
+      },
+      "Na mesa": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Bumbum", "Costas", "Coxas", "Fenda"],
+        "name": "Na mesa"
+      },
+      "Segurando joelhos": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Bumbum", "Coxas", "Fenda"],
+        "name": "Segurando joelhos"
+      },
+      "De quatro": {
+        "ratio": 20,
+        "compatibleBodyParts": ["Bumbum", "Costas", "Coxas", "Fenda"],
+        "name": "De quatro"
+      }
+    },
+    "minStrikes": 10,
+    "maxStrikes": 30,
+    "step": 5,
+    "maxTakeoffFailures": 5,
+    "doublePunishmentChance": 20
+  },
+  "standardTraps": [
+    {
+      "name": "Armadilha de exposição",
+      "description": "Expor o bumbum por 5 min"
+    },
+    {
+      "name": "Punição surpresa",
+      "description": "Pedir punição ao jogador anterior em voz alta."
+    }
+  ],
+  "partyTraps": [
+    {
+      "name": "Armadilha de exposição",
+      "description": "Expor o bumbum por 5 min",
+      "trapVariant": "text"
+    },
+    {
+      "name": "Pedido de punição",
+      "description": "Pedir punição em voz alta",
+      "trapVariant": "text"
+    },
+    {
+      "name": "Armadilha em grupo",
+      "description": "Dar 3 palmadas em todos",
+      "trapVariant": "all_players"
+    },
+    {
+      "name": "Teste de reflexo",
+      "description": "O mais rápido evita punição",
+      "trapVariant": "mini_game_reaction"
+    },
+    {
+      "name": "Memória",
+      "description": "Errar dobra a punição",
+      "trapVariant": "mini_game_memory"
+    }
+  ],
+  "partyQaQuestions": {
+    "warmup": [
+      "Safeword?",
+      "Ferramenta favorita?",
+      "Primeira vez no SP?",
+      "Faz barulho?",
+      "Medo ou dor?",
+      "Limite?",
+      "Nova posição?",
+      "Esperar ou apanhar?"
+    ],
+    "heating": [
+      "Melhor lembrança?",
+      "Não aceita nunca?",
+      "Já chorou?",
+      "De castigo?",
+      "Tempo de aftercare?",
+      "Pensou no safeword?",
+      "Sermão ajuda?"
+    ],
+    "finale": [
+      "Dar ou receber?",
+      "Relação ideal?",
+      "SP todo dia?",
+      "Maior sacrifício?",
+      "Dor ou ritual?",
+      "Fantasia favorita?"
+    ]
+  },
+  "partyDareInstructions": {
+    "warmup": [
+      "Adivinhar ferramenta",
+      "Fingir dor 10s",
+      "Massagem 30s",
+      "Ordenar punição",
+      "Manter posição 15s"
+    ],
+    "heating": [
+      "Vizinho escolhe posição",
+      "Adivinhar quem bateu",
+      "Olhar 30s sem rir",
+      "Implorar perdão",
+      "Trocar de lugar"
+    ],
+    "finale": [
+      "Votar no mais resistente",
+      "Dar 5 palmadas leves",
+      "Pedir punição formalmente",
+      "3 golpes sem se mover",
+      "Contar fantasia para votação"
+    ]
+  },
+  "defaultPlayerName": "Jogador {index}"
+}
