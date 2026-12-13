@@ -11,16 +11,19 @@
  */
 import type { PunishmentConfig, TrapAction } from './sharedConfig'
 
-import zh from './content/zh.json'
-import en from './content/en.json'
-import ja from './content/ja.json'
-import ko from './content/ko.json'
-import es from './content/es.json'
-import fr from './content/fr.json'
-import de from './content/de.json'
-import ru from './content/ru.json'
-import pt from './content/pt.json'
-import it from './content/it.json'
+// JSON 导入必须带 import attribute：Vite 和 vitest 不要求，但 Playwright 的
+// Node ESM loader（以及任何直接跑这几个包的 Node 工具）会报
+// “needs an import attribute of type: json”。
+import zh from './content/zh.json' with { type: 'json' }
+import en from './content/en.json' with { type: 'json' }
+import ja from './content/ja.json' with { type: 'json' }
+import ko from './content/ko.json' with { type: 'json' }
+import es from './content/es.json' with { type: 'json' }
+import fr from './content/fr.json' with { type: 'json' }
+import de from './content/de.json' with { type: 'json' }
+import ru from './content/ru.json' with { type: 'json' }
+import pt from './content/pt.json' with { type: 'json' }
+import it from './content/it.json' with { type: 'json' }
 
 export interface PartyScript {
   readonly warmup: readonly string[]
