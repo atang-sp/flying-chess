@@ -603,19 +603,44 @@ export async function createRoomServer(
       if (!room.players.every(roomPlayer => roomPlayer.socket?.readyState === WebSocket.OPEN)) {
         throw new ProtocolError('PLAYERS_DISCONNECTED', '所有玩家在线时才能开始', message.requestId)
       }
-      room.game = createOnlineGame(
-        room.players.map(roomPlayer => ({
-          id: roomPlayer.id,
-          nickname: roomPlayer.nickname,
-          color: roomPlayer.color,
-        })),
-        room.settings,
-        { startedAt: now(), eventDeck: options.eventDeck }
-      )
+      room.game = createRoomGame(room)
       room.gameId = randomUUID()
       metrics.increment('gamesStartedTotal')
       room.gameCompletedAt = null
       room.achievementClaimUrls.clear()
+      broadcastRoom(room)
+      return
+    }
+
+    if (message.type === 'restart_game') {
+      if (room.hostPlayerId !== player.id) {
+        throw new ProtocolError('HOST_ONLY', '只有主持人可以再来一局', message.requestId)
+      }
+      if (!room.game || room.game.status !== 'finished') {
+        throw new ProtocolError(
+          'GAME_NOT_FINISHED',
+          '只有本局结束后才能再来一局',
+          message.requestId
+        )
+      }
+      if (room.players.length < 2) {
+        throw new ProtocolError('INVALID_ROSTER', '至少 2 人才能再来一局', message.requestId)
+      }
+      if (!room.players.every(roomPlayer => roomPlayer.socket?.readyState === WebSocket.OPEN)) {
+        throw new ProtocolError(
+          'PLAYERS_DISCONNECTED',
+          '所有玩家在线时才能再来一局',
+          message.requestId
+        )
+      }
+      room.game = createRoomGame(room)
+      room.gameId = randomUUID()
+      room.gameCompletedAt = null
+      room.confirmedPlayerIds.clear()
+      room.skipRequestedPlayerIds.clear()
+      room.pauseRequestedPlayerIds.clear()
+      room.achievementClaimUrls.clear()
+      metrics.increment('gamesStartedTotal')
       broadcastRoom(room)
       return
     }
@@ -684,6 +709,18 @@ export async function createRoomServer(
       room.pauseRequestedPlayerIds.clear()
     }
     broadcastRoom(room)
+  }
+
+  function createRoomGame(room: Room): OnlineGameState {
+    return createOnlineGame(
+      room.players.map(roomPlayer => ({
+        id: roomPlayer.id,
+        nickname: roomPlayer.nickname,
+        color: roomPlayer.color,
+      })),
+      room.settings,
+      { startedAt: now(), eventDeck: options.eventDeck }
+    )
   }
 
   function updateRoomGame(room: Room, nextGame: OnlineGameState): void {
@@ -1096,6 +1133,7 @@ function parseClientMessage(raw: string): ParsedClientMessage {
   }
   if (
     message.type === 'start_game' ||
+    message.type === 'restart_game' ||
     message.type === 'confirm_settings' ||
     message.type === 'roll_dice' ||
     message.type === 'reroll' ||

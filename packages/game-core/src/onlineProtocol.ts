@@ -28,6 +28,7 @@ export type OnlineClientMessage =
       resumeToken: string
     }>
   | Readonly<{ type: 'start_game'; requestId: string }>
+  | Readonly<{ type: 'restart_game'; requestId: string }>
   | Readonly<{
       type: 'update_settings'
       requestId: string

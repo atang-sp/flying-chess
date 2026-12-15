@@ -1,7 +1,15 @@
 export type GameEndOutcome = 'completed' | 'user_ended' | 'config_import'
 
 export interface GameTelemetry {
-  startGame(): void
+  /**
+   * 只在玩家真实点击「开始」、棋盘已确定后调用。
+   * 恢复存档不属于新开局，必须走 resumeGame。
+   */
+  startGame(data?: TelemetryEventData): void
+  /** 恢复未完成对局：单独计数，不进入 game_started 的开局分母。 */
+  resumeGame(data?: TelemetryEventData): void
+  /** 玩家看到恢复入口后选择放弃；与新开局和完成率都无关。 */
+  abandonResume(data?: TelemetryEventData): void
   /**
    * @param turnCount 结束时已进行的回合数，用于区分「玩不下去」和「才刚开局就退了」。
    */
@@ -25,12 +33,29 @@ export const TELEMETRY_EVENTS = [
   'config_opened',
   'pack_loaded',
   'game_started',
+  // 恢复快照单独计数：它不该进入 game_started 的开局分母，
+  // 但完成时会被标成 resumed，便于把续局完成率拆开看。
+  'game_resumed',
+  'game_abandoned',
   'game_completed',
   // game_ended = 开局但没玩完。它和 game_completed 必须分开计数：
   // 之前只发 completed，导致无法区分「主动放弃」和「webview 挂后台被杀」，
   // 这两种情况的修法完全相反。
   'game_ended',
+  // 同场传手机：偏好开关与每次交接，用来判断这个模式是否真的被采用。
+  'pass_device',
+  // 联机局漏斗：进入 → 建房/加入 → 开局 → 完成 → 重开。
+  'online_entry',
+  'online_room_created',
+  'online_room_joined',
+  'online_game_started',
+  'online_game_completed',
+  'online_rematch',
   'poster_generated',
+  // 分享物料分开计数：招募卡走公开入口，房间邀请卡直达具体房间。
+  // 分享 URL 分别带 ?src=recruit / ?src=room_invite，落地后的开局事件可归因。
+  'recruit_poster_shared',
+  'room_invite_shared',
   'share_clicked',
   // 单人试玩：刻意与 game_started/game_completed 分开，
   // 免得把真实开局的漏斗分子分母搅浑。
@@ -203,6 +228,7 @@ export function createGameTelemetry({
   now = () => Date.now(),
 }: GameTelemetryOptions): GameTelemetry {
   let activeGame = false
+  let resumedGame = false
   let startedAt = 0
 
   const track = (name: TelemetryEventName, data: TelemetryEventData = {}): void => {
@@ -223,22 +249,41 @@ export function createGameTelemetry({
   }
 
   return {
-    startGame(): void {
+    startGame(data: TelemetryEventData = {}): void {
       safely(() => {
         if (activeGame) return
         activeGame = true
+        resumedGame = false
         startedAt = now()
-        track('game_started')
+        track('game_started', data)
+      })
+    },
+    resumeGame(data: TelemetryEventData = {}): void {
+      safely(() => {
+        if (activeGame) return
+        activeGame = true
+        resumedGame = true
+        startedAt = now()
+        track('game_resumed', data)
+      })
+    },
+    abandonResume(data: TelemetryEventData = {}): void {
+      safely(() => {
+        if (activeGame) return
+        track('game_abandoned', data)
       })
     },
     finishGame(outcome: GameEndOutcome, turnCount?: number): void {
       safely(() => {
         if (!activeGame) return
         activeGame = false
+        const wasResumed = resumedGame
+        resumedGame = false
 
         const data: Record<string, string> = {
           duration_bucket: bucketDuration(Math.max(0, now() - startedAt)),
         }
+        if (wasResumed) data.resumed = '1'
         if (typeof turnCount === 'number' && Number.isFinite(turnCount)) {
           data.turn_count_bucket = bucketTurns(turnCount)
         }
@@ -252,9 +297,17 @@ export function createGameTelemetry({
     },
     trackEvent(name: TelemetryEventName, data: TelemetryEventData = {}): void {
       safely(() => {
-        // 这三个的时序由 startGame / finishGame 独占，
+        // 这些的时序由 startGame / resumeGame / abandonResume / finishGame 独占，
         // 避免重复计数把漏斗打歪。
-        if (name === 'game_started' || name === 'game_completed' || name === 'game_ended') return
+        if (
+          name === 'game_started' ||
+          name === 'game_resumed' ||
+          name === 'game_abandoned' ||
+          name === 'game_completed' ||
+          name === 'game_ended'
+        ) {
+          return
+        }
         track(name, data)
       })
     },

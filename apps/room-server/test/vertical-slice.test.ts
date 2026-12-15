@@ -1012,6 +1012,87 @@ describe('联网升温局服务器权威纵向切片', () => {
     await expect(metricsResponse.json()).resolves.toMatchObject({
       counters: { gamesStartedTotal: 1, gamesFinishedTotal: 1 },
     })
+
+    guest.send({ type: 'restart_game', requestId: 'claim-restart-guest' })
+    await expect(
+      guest.next(message => message.type === 'error' && message.requestId === 'claim-restart-guest')
+    ).resolves.toMatchObject({ type: 'error', code: 'HOST_ONLY' })
+
+    host.send({ type: 'restart_game', requestId: 'claim-restart-host' })
+    const [hostRestarted, guestRestarted] = await Promise.all([
+      host.next(
+        message =>
+          message.type === 'room_state' &&
+          message.room.status === 'playing' &&
+          message.room.game?.revision === 1
+      ),
+      guest.next(
+        message =>
+          message.type === 'room_state' &&
+          message.room.status === 'playing' &&
+          message.room.game?.revision === 1
+      ),
+    ])
+    if (hostRestarted.type !== 'room_state' || guestRestarted.type !== 'room_state') {
+      throw new Error('expected restarted room states')
+    }
+    expect(hostRestarted.room.players.map(player => player.id)).toEqual([
+      hostSession.playerId,
+      guestSession.playerId,
+    ])
+    expect(hostRestarted.room.game?.phase).toBe('awaiting_prediction')
+    expect(hostRestarted.room.achievementClaimUrl).toBeUndefined()
+    expect(guestRestarted.room.achievementClaimUrl).toBeUndefined()
+    const restartedMetrics = await fetch(
+      `${server.wsUrl.replace('ws://', 'http://')}/internal/metrics`,
+      { headers: { authorization: `Bearer ${metricsToken}` } }
+    )
+    await expect(restartedMetrics.json()).resolves.toMatchObject({
+      counters: { gamesStartedTotal: 2, gamesFinishedTotal: 1 },
+    })
+  })
+
+  it('拒绝在未终局或非主持人操作时重开联机局', async () => {
+    server = await createRoomServer({ port: 0, eventDeck: quietEventDeck })
+    const host = await TestClient.connect(server.wsUrl)
+    const guest = await TestClient.connect(server.wsUrl)
+    clients.push(host, guest)
+
+    host.send({
+      type: 'create_room',
+      requestId: 'restart-guard-create',
+      nickname: '主持人',
+      color: '#ff6b6b',
+    })
+    const created = await host.next(message => message.type === 'session')
+    if (created.type !== 'session') throw new Error('expected host session')
+    guest.send({
+      type: 'join_room',
+      requestId: 'restart-guard-join',
+      roomCode: created.roomCode,
+      nickname: '玩家二',
+      color: '#4ecdc4',
+    })
+    await guest.next(message => message.type === 'session')
+    host.send({ type: 'confirm_settings', requestId: 'restart-guard-confirm-host' })
+    guest.send({ type: 'confirm_settings', requestId: 'restart-guard-confirm-guest' })
+    await host.next(
+      message => message.type === 'room_state' && message.room.confirmedPlayerIds.length === 2
+    )
+    host.send({ type: 'start_game', requestId: 'restart-guard-start' })
+    await host.next(
+      message => message.type === 'room_state' && message.room.game?.status === 'playing'
+    )
+
+    guest.send({ type: 'restart_game', requestId: 'restart-guard-guest' })
+    await expect(
+      guest.next(message => message.type === 'error' && message.requestId === 'restart-guard-guest')
+    ).resolves.toMatchObject({ type: 'error', code: 'HOST_ONLY' })
+
+    host.send({ type: 'restart_game', requestId: 'restart-guard-host' })
+    await expect(
+      host.next(message => message.type === 'error' && message.requestId === 'restart-guard-host')
+    ).resolves.toMatchObject({ type: 'error', code: 'GAME_NOT_FINISHED' })
   })
 
   it('设置变更会清空全员确认，未重新全员确认时服务器拒绝开局', async () => {

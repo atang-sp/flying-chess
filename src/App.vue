@@ -5,6 +5,7 @@
   import { useAuth } from './composables/useAuth'
   import { GameService } from './services/gameService'
   import { gameTelemetry } from './services/gameTelemetry'
+  import { buildLocalGameResumeData, buildLocalGameStartData } from './services/telemetryContext'
   import {
     applyTurnConsequence,
     consumePendingSkippedTurn,
@@ -87,6 +88,7 @@
   import ChainPunishmentRoll from './components/ChainPunishmentRoll.vue'
   import MercyDecision from './components/MercyDecision.vue'
   import SessionPauseOverlay from './components/SessionPauseOverlay.vue'
+  import PassDeviceOverlay from './components/PassDeviceOverlay.vue'
   import ConfigExport from './components/ConfigExport.vue'
   import { storageRevision, activeAccount } from './services/syncRuntime'
   import AuthModal from './components/AuthModal.vue'
@@ -104,6 +106,11 @@
     saveLocalGameSnapshot,
     loadLocalGameSnapshot,
     clearLocalGameSnapshot,
+    archiveLocalGameSnapshot,
+    loadArchivedLocalGameSnapshot,
+    clearArchivedLocalGameSnapshot,
+    type ArchivedLocalGameSnapshot,
+    type LocalGameSnapshot,
   } from './utils/cache'
   import { SecureRandom } from './utils/secureRandom'
   import { devLog } from './utils/logger'
@@ -116,6 +123,7 @@
   import { useMultiDeviceHost } from './composables/useMultiDeviceHost'
   import { useLocalGameSession } from './composables/useLocalGameSession'
   import { useGameOverlays } from './composables/useGameOverlays'
+  import { usePassDevicePreference } from './composables/usePassDevice'
   import { RULESET_VERSION_BY_MODE, type GameMode } from './config/modes'
   import {
     applyBoardConfigOverlay,
@@ -368,11 +376,19 @@
   const currentPunishmentTarget = ref<Player | null>(null)
   const pendingRuleResolution = ref<ResolvedRuleResult | null>(null)
 
-  watch(gameStarted, (started, wasStarted) => {
-    if (started && !wasStarted) {
-      gameTelemetry.startGame()
-    }
+  const { enabled: passDeviceEnabled } = usePassDevicePreference()
+  const passDeviceVisible = ref(false)
+  const passDevicePlayerIndex = ref<number | null>(null)
+  const passDeviceMutedForGame = ref(false)
+  let lastPassDevicePlayerIndex = -1
+  const passDevicePlayer = computed(() => {
+    const index = passDevicePlayerIndex.value
+    return index === null ? null : (gameState.players[index] ?? null)
   })
+
+  const trackLocalGameStart = (mode: GameMode, playerCount: number) => {
+    gameTelemetry.startGame(buildLocalGameStartData(mode, playerCount))
+  }
 
   watch(gameFinished, (finished, wasFinished) => {
     if (finished && !wasFinished) {
@@ -435,6 +451,108 @@
     { deep: true }
   )
   // ================================================================
+
+  const pendingResumeSnapshot = ref<LocalGameSnapshot | null>(null)
+  const archivedResumeSnapshot = ref<ArchivedLocalGameSnapshot | null>(null)
+  const archivedResumeDismissed = ref(false)
+
+  const resumeCard = computed(() => {
+    const snapshot = pendingResumeSnapshot.value
+    if (!snapshot) return null
+    return {
+      timestamp: snapshot.timestamp,
+      players: snapshot.gameState.players.map(player => ({
+        name: player.name,
+        color: player.color,
+        position: player.position,
+      })),
+    }
+  })
+
+  const archivedResumeSummary = computed(() => {
+    const snapshot = archivedResumeSnapshot.value
+    if (!snapshot || archivedResumeDismissed.value) return null
+    return {
+      timestamp: snapshot.timestamp,
+      players: snapshot.gameState.players.map(player => ({
+        name: player.name,
+        position: player.position,
+      })),
+    }
+  })
+
+  const formatSnapshotTime = (timestamp: number): string => {
+    try {
+      return new Date(timestamp).toLocaleString(currentLanguageRef.value)
+    } catch {
+      return new Date(timestamp).toLocaleString()
+    }
+  }
+
+  const loadResumeSnapshots = () => {
+    pendingResumeSnapshot.value = loadLocalGameSnapshot()
+    archivedResumeDismissed.value = false
+    archivedResumeSnapshot.value = loadArchivedLocalGameSnapshot()
+  }
+
+  const restoreLocalGameSnapshot = (snapshot: LocalGameSnapshot) => {
+    localGameSession.restoreSnapshot(snapshot.gameState)
+    activeMode.value = snapshot.activeMode
+    if (snapshot.activeMode) {
+      selectedMode.value = snapshot.activeMode
+    }
+    turnCount.value = snapshot.turnCount
+    if (snapshot.trapConfig) {
+      trapConfig.value = snapshot.trapConfig
+    }
+    if (snapshot.partyEventState) {
+      partyEventState.value = snapshot.partyEventState as PartyEventState
+    }
+    if (snapshot.partySession) {
+      partyMode.session.value = snapshot.partySession as PartySession
+    } else if (snapshot.activeMode === 'party') {
+      partyMode.start(snapshot.gameState.players.length)
+    }
+    clearLocalGameSnapshot()
+    gameTelemetry.resumeGame(
+      buildLocalGameResumeData(snapshot.activeMode, snapshot.gameState.players.length)
+    )
+  }
+
+  const continuePendingSnapshot = () => {
+    const snapshot = pendingResumeSnapshot.value
+    if (!snapshot) return
+    pendingResumeSnapshot.value = null
+    restoreLocalGameSnapshot(snapshot)
+  }
+
+  const abandonPendingSnapshot = () => {
+    const snapshot = pendingResumeSnapshot.value
+    if (!snapshot) return
+    pendingResumeSnapshot.value = null
+    archiveLocalGameSnapshot(snapshot)
+    clearLocalGameSnapshot()
+    archivedResumeDismissed.value = false
+    archivedResumeSnapshot.value = loadArchivedLocalGameSnapshot()
+    gameTelemetry.abandonResume(
+      buildLocalGameResumeData(snapshot.activeMode, snapshot.gameState.players.length)
+    )
+  }
+
+  const resumeArchivedSnapshot = () => {
+    const snapshot = loadArchivedLocalGameSnapshot()
+    if (!snapshot) {
+      archivedResumeSnapshot.value = null
+      return
+    }
+    clearArchivedLocalGameSnapshot()
+    archivedResumeSnapshot.value = null
+    restoreLocalGameSnapshot(snapshot)
+  }
+
+  const dismissArchivedSnapshot = () => {
+    archivedResumeDismissed.value = true
+  }
 
   // 惩罚组合确认状态
   const punishmentCombinations = ref<PunishmentCombination[]>([])
@@ -1352,7 +1470,8 @@
       !gameFinished.value &&
       gameState.gameStatus === 'waiting' &&
       !sessionPaused.value &&
-      !hasActiveForcedOverlay.value
+      !hasActiveForcedOverlay.value &&
+      !passDeviceVisible.value
     )
   })
 
@@ -1563,31 +1682,8 @@
     // 页面刷新或关闭前同步刷入快照
     window.addEventListener('beforeunload', saveCurrentSnapshot)
 
-    // 尝试读取本地单机对局快照（具有最高恢复优先级）
-    const gameSnapshot = loadLocalGameSnapshot()
-    if (gameSnapshot) {
-      if (window.confirm(t('resume_session_confirm'))) {
-        localGameSession.restoreSnapshot(gameSnapshot.gameState)
-        activeMode.value = gameSnapshot.activeMode
-        if (gameSnapshot.activeMode) {
-          selectedMode.value = gameSnapshot.activeMode
-        }
-        turnCount.value = gameSnapshot.turnCount
-        if (gameSnapshot.trapConfig) {
-          trapConfig.value = gameSnapshot.trapConfig
-        }
-        if (gameSnapshot.partyEventState) {
-          partyEventState.value = gameSnapshot.partyEventState as PartyEventState
-        }
-        if (gameSnapshot.partySession) {
-          partyMode.session.value = gameSnapshot.partySession as PartySession
-        } else if (gameSnapshot.activeMode === 'party') {
-          partyMode.start(gameSnapshot.gameState.players.length)
-        }
-      } else {
-        clearLocalGameSnapshot()
-      }
-    }
+    // 未完成对局改用应用内卡片确认，不再阻塞浏览器原生弹窗。
+    loadResumeSnapshots()
 
     // 将游戏状态暴露到全局作用域，方便调试
     if (import.meta.env.DEV) {
@@ -1707,6 +1803,9 @@
 
   // 初始化游戏
   const initializeGame = () => {
+    if (gameStarted.value && !gameFinished.value) {
+      gameTelemetry.finishGame('user_ended', turnCount.value)
+    }
     achievementSession.reset()
     gameState.players = GameService.createPlayers()
     gameState.currentPlayerIndex = 0
@@ -1957,6 +2056,7 @@
     turnCount.value = 1
     gameFinished.value = false
     gameStarted.value = true
+    trackLocalGameStart('party', gameState.players.length)
     return true
   }
 
@@ -1989,6 +2089,7 @@
     if (turnCount.value === 0) {
       turnCount.value = 1
     }
+    trackLocalGameStart(activeMode.value ?? selectedMode.value, gameState.players.length)
   }
 
   // 强制开始游戏（用于侧边栏等控制按钮）
@@ -2020,10 +2121,14 @@
     if (turnCount.value === 0) {
       turnCount.value = 1
     }
+    trackLocalGameStart(activeMode.value ?? selectedMode.value, gameState.players.length)
   }
 
   // 重置游戏
   const resetGame = () => {
+    if (gameStarted.value && !gameFinished.value) {
+      gameTelemetry.finishGame('user_ended', turnCount.value)
+    }
     achievementSession.reset()
     const resetMode = activeMode.value
     if (resetMode === 'party' && classicConfigSnapshot.value) {
@@ -3115,6 +3220,7 @@
     if (turnCount.value === 0) {
       turnCount.value = 1
     }
+    trackLocalGameStart(activeMode.value ?? 'classic', gameState.players.length)
   }
 
   // 确认起飞惩罚
@@ -3260,6 +3366,7 @@
       gameFinished.value = false
       gameStarted.value = true
       gameState.gameStatus = 'waiting'
+      trackLocalGameStart('classic', gameState.players.length)
       return
     }
 
@@ -3433,6 +3540,7 @@
       if (!confirm(t('app_confirm_exit_game'))) {
         return
       }
+      gameTelemetry.finishGame('user_ended', turnCount.value)
     }
     multiDevice.stopHost()
     clearLocalGameSnapshot()
@@ -3559,6 +3667,81 @@
         )
       : partyPunishmentInterventionOptions.value
   )
+
+  const hidePassDevice = () => {
+    passDeviceVisible.value = false
+  }
+
+  // 同场热座：每个新回合先把设备交给当前玩家；手柄模式各人自有屏幕，不打断。
+  watch(
+    () => [
+      passDeviceEnabled.value,
+      gameStarted.value,
+      gameFinished.value,
+      sessionPaused.value,
+      gameState.gameStatus,
+      gameState.currentPlayerIndex,
+      gameState.players.length,
+      activeMode.value,
+      multiDeviceEnabled.value,
+      hasActiveForcedOverlay.value,
+      passDeviceMutedForGame.value,
+    ],
+    () => {
+      if (
+        !passDeviceEnabled.value ||
+        passDeviceMutedForGame.value ||
+        !gameStarted.value ||
+        gameFinished.value ||
+        sessionPaused.value ||
+        multiDeviceEnabled.value ||
+        gameState.players.length < 2 ||
+        hasActiveForcedOverlay.value
+      ) {
+        hidePassDevice()
+        return
+      }
+      if (gameState.gameStatus !== 'waiting') {
+        hidePassDevice()
+        return
+      }
+      const currentPlayerIndex = gameState.currentPlayerIndex
+      if (currentPlayerIndex === lastPassDevicePlayerIndex) return
+      passDevicePlayerIndex.value = currentPlayerIndex
+      passDeviceVisible.value = true
+      lastPassDevicePlayerIndex = currentPlayerIndex
+      gameTelemetry.trackEvent('pass_device', {
+        action: 'shown',
+        mode: activeMode.value ?? 'unknown',
+      })
+    }
+  )
+
+  watch(gameStarted, started => {
+    if (started) return
+    lastPassDevicePlayerIndex = -1
+    passDevicePlayerIndex.value = null
+    passDeviceMutedForGame.value = false
+    hidePassDevice()
+  })
+
+  const confirmPassDevice = () => {
+    if (!passDeviceVisible.value) return
+    hidePassDevice()
+    gameTelemetry.trackEvent('pass_device', {
+      action: 'confirmed',
+      mode: activeMode.value ?? 'unknown',
+    })
+  }
+
+  const mutePassDeviceForGame = () => {
+    passDeviceMutedForGame.value = true
+    hidePassDevice()
+    gameTelemetry.trackEvent('pass_device', {
+      action: 'muted',
+      mode: activeMode.value ?? 'unknown',
+    })
+  }
 
   // 用户指引
   const startGuide = () => {
@@ -3849,6 +4032,7 @@
       // Cancel all prior-session state when an external login changes the account.
       applyingStoredState++
       initializeGame()
+      loadResumeSnapshots()
       void nextTick(() => {
         applyingStoredState--
       })
@@ -4118,9 +4302,12 @@
     <IntroPage
       v-if="gameState.gameStatus === 'intro'"
       :initial-mode="selectedMode"
+      :resume-summary="archivedResumeSummary"
       @start="handleIntroStart"
       @mode-selected="handleModeSelected"
       @language-changed="handleLanguageChanged"
+      @resume-archived="resumeArchivedSnapshot"
+      @dismiss-archived="dismissArchivedSnapshot"
     />
 
     <!-- 统一设置页面（Stepper 引导布局） -->
@@ -4767,6 +4954,14 @@
       @end-session="endPausedSession"
     />
 
+    <PassDeviceOverlay
+      :visible="passDeviceVisible && Boolean(passDevicePlayer)"
+      :player-name="passDevicePlayer?.name ?? ''"
+      :player-color="passDevicePlayer?.color ?? ''"
+      @confirm="confirmPassDevice"
+      @mute="mutePassDeviceForGame"
+    />
+
     <!-- 用户引导按钮和设置 -->
     <div class="guide-controls">
       <!-- 语言切换按钮与下拉菜单 -->
@@ -4861,6 +5056,51 @@
           <div class="settings-footer">
             <small>{{ $t('app_guide_first_visit') }}</small>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 未完成对局：应用内恢复卡片 -->
+    <div v-if="resumeCard" class="modal-overlay resume-card-overlay" data-testid="resume-card">
+      <div
+        class="modal-content resume-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="resume-card-title"
+      >
+        <h2 id="resume-card-title">{{ $t('resume_session_confirm') }}</h2>
+        <p class="resume-card-meta">
+          {{ $t('resume_card_saved_at', { time: formatSnapshotTime(resumeCard.timestamp) }) }}
+        </p>
+        <ul class="resume-card-players">
+          <li v-for="(player, index) in resumeCard.players" :key="`${player.name}-${index}`">
+            <span class="resume-card-dot" :style="{ background: player.color }"></span>
+            <span class="resume-card-name">{{ player.name }}</span>
+            <span class="resume-card-position">
+              {{
+                player.position > 0
+                  ? $t('resume_card_position', { position: player.position })
+                  : $t('resume_card_ready')
+              }}
+            </span>
+          </li>
+        </ul>
+        <p class="resume-card-hint">{{ $t('resume_card_keep_hint') }}</p>
+        <div class="resume-card-actions">
+          <button
+            class="btn btn-primary"
+            data-testid="resume-continue"
+            @click="continuePendingSnapshot"
+          >
+            {{ $t('resume_card_continue') }}
+          </button>
+          <button
+            class="btn btn-secondary"
+            data-testid="resume-abandon"
+            @click="abandonPendingSnapshot"
+          >
+            {{ $t('resume_card_abandon') }}
+          </button>
         </div>
       </div>
     </div>
@@ -5992,5 +6232,81 @@
     width: 44px;
     height: 44px;
     min-height: 44px;
+  }
+
+  /* ===== 未完成对局恢复卡片 ===== */
+  .resume-card-overlay {
+    z-index: 2100;
+  }
+
+  .resume-card {
+    text-align: left;
+  }
+
+  .resume-card h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.3rem;
+    color: var(--text-primary);
+  }
+
+  .resume-card-meta {
+    margin: 0 0 1rem;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+  }
+
+  .resume-card-players {
+    list-style: none;
+    margin: 0 0 0.9rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .resume-card-players li {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    background: rgb(255 255 255 / 0.04);
+    border: 1px solid rgb(255 255 255 / 0.06);
+  }
+
+  .resume-card-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .resume-card-name {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .resume-card-position {
+    margin-left: auto;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .resume-card-hint {
+    margin: 0 0 1rem;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  .resume-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+
+  .resume-card-actions .btn {
+    flex: 1 1 140px;
   }
 </style>

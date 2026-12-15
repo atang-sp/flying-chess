@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+  import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
   import QRCode from 'qrcode'
   import {
     ONLINE_TURN_DURATION_OPTIONS,
@@ -25,6 +25,14 @@
   import TrapConfigPanel from '../components/TrapConfig.vue'
   import GameBoard from '../components/GameBoard.vue'
   import PartyHeatMeter from '../components/PartyHeatMeter.vue'
+  import { gameTelemetry } from '../services/gameTelemetry'
+  import { buildRoomInvitationUrl } from '../services/inviteLinks'
+  import { isEmbeddedBrowser } from '../utils/environment'
+  import {
+    bucketPlayerCount,
+    telemetryChannel,
+    telemetryWebviewKind,
+  } from '../services/telemetryContext'
   import { OnlineRoomClient, type OnlineConnectionStatus } from './roomClient'
 
   const serverUrl = import.meta.env.VITE_ROOM_SERVER_URL ?? 'wss://rooms.atang-sp.run.place'
@@ -45,6 +53,24 @@
   const settingsDraft = ref<OnlineRoomSettings>(cloneOnlineRoomSettings())
   let lastSyncedSettings = settingsSignature(settingsDraft.value)
   const qrCodeUrl = ref('')
+  const embeddedBrowser = isEmbeddedBrowser()
+  const nativeShareAvailable =
+    typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+  const inviteCopied = ref(false)
+  const inviteCopyFallback = ref(false)
+  const inviteShareError = ref('')
+  const inviteLinkInput = ref<HTMLInputElement | null>(null)
+  let inviteFeedbackTimer: number | undefined
+  const invitationUrl = computed(() => {
+    const roomCode = session.value?.roomCode
+    if (!roomCode) return ''
+    return buildRoomInvitationUrl({
+      origin: window.location.origin,
+      onlineEntryPath: onlineEntryUrl,
+      roomCode,
+      version: applicationVersion,
+    })
+  })
   const memoryAnswer = ref<string[]>([])
   const eventSelectedPlayerIds = ref<string[]>([])
   const hostTransferNotice = ref('')
@@ -93,6 +119,8 @@
 
   let storedSession = loadStoredSession()
   if (invitedRoomCode && storedSession?.roomCode !== invitedRoomCode) storedSession = null
+  let resumedConnection = storedSession !== null
+  let pendingEntryKind: 'create' | 'join' | null = null
 
   const client = new OnlineRoomClient(serverUrl, {
     onStatus: nextStatus => {
@@ -260,6 +288,15 @@
     settingsDraft.value = { ...settingsDraft.value, traps: traps.map(trap => ({ ...trap })) }
   }
 
+  function telemetryBase(): Record<string, string> {
+    return {
+      role: isHost.value ? 'host' : 'player',
+      players: bucketPlayerCount(room.value?.players.length ?? 0),
+      webview: telemetryWebviewKind(),
+      channel: telemetryChannel(),
+    }
+  }
+
   function handleMessage(message: OnlineServerMessage): void {
     if (message.type === 'session') {
       session.value = message
@@ -275,6 +312,14 @@
     if (message.type === 'room_state') {
       room.value = message.room
       errorMessage.value = ''
+      if (pendingEntryKind) {
+        resumedConnection = false
+        gameTelemetry.trackEvent(
+          pendingEntryKind === 'create' ? 'online_room_created' : 'online_room_joined',
+          telemetryBase()
+        )
+        pendingEntryKind = null
+      }
       return
     }
     if (
@@ -282,11 +327,13 @@
       message.code === 'ROOM_NOT_FOUND' ||
       message.code === 'ROOM_EXPIRED'
     ) {
+      resumedConnection = false
       storedSession = null
       session.value = null
       room.value = null
       sessionStorage.removeItem(SESSION_STORAGE_KEY)
     }
+    pendingEntryKind = null
     errorMessage.value = message.message
   }
 
@@ -305,6 +352,7 @@
   }
 
   function createRoom(): void {
+    pendingEntryKind = 'create'
     send({
       type: 'create_room',
       requestId: requestId('create'),
@@ -315,6 +363,7 @@
   }
 
   function joinRoom(): void {
+    pendingEntryKind = 'join'
     send({
       type: 'join_room',
       requestId: requestId('join'),
@@ -327,6 +376,71 @@
 
   function sendGameCommand(type: 'start_game' | 'roll_dice' | 'reroll' | 'move'): void {
     send({ type, requestId: requestId(type) })
+  }
+
+  function restartGame(): void {
+    gameTelemetry.trackEvent('online_rematch', telemetryBase())
+    send({ type: 'restart_game', requestId: requestId('restart') })
+  }
+
+  function scheduleInviteFeedbackReset(): void {
+    if (inviteFeedbackTimer !== undefined) window.clearTimeout(inviteFeedbackTimer)
+    inviteFeedbackTimer = window.setTimeout(() => {
+      inviteCopied.value = false
+      inviteCopyFallback.value = false
+      inviteFeedbackTimer = undefined
+    }, 4_000)
+  }
+
+  async function copyInvitationLink(): Promise<void> {
+    const url = invitationUrl.value
+    if (!url) return
+    inviteShareError.value = ''
+    inviteCopyFallback.value = false
+    let copied = false
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url)
+        copied = true
+      }
+    } catch {
+      copied = false
+    }
+    if (!copied) {
+      // Webviews often block the async clipboard; select the visible link so a
+      // long-press or keyboard copy still works.
+      await nextTick()
+      inviteLinkInput.value?.focus()
+      inviteLinkInput.value?.select()
+      try {
+        copied = document.execCommand('copy')
+      } catch {
+        copied = false
+      }
+    }
+    inviteCopied.value = copied
+    inviteCopyFallback.value = !copied
+    if (copied) {
+      gameTelemetry.trackEvent('room_invite_shared', { ...telemetryBase(), method: 'copy' })
+    }
+    scheduleInviteFeedbackReset()
+  }
+
+  async function shareInvitation(): Promise<void> {
+    const url = invitationUrl.value
+    if (!url || !nativeShareAvailable) return
+    inviteShareError.value = ''
+    try {
+      await navigator.share({
+        title: '联机升温局',
+        text: `一起玩联机升温局，房间 ${session.value?.roomCode ?? ''}`,
+        url,
+      })
+      gameTelemetry.trackEvent('room_invite_shared', { ...telemetryBase(), method: 'native' })
+    } catch (reason) {
+      if (reason instanceof DOMException && reason.name === 'AbortError') return
+      inviteShareError.value = '系统分享不可用，请复制邀请链接。'
+    }
   }
 
   function chooseMemorySymbol(symbol: string): void {
@@ -356,23 +470,17 @@
     return game.value?.players.find(player => player.id === playerId)?.nickname ?? ''
   }
 
-  watch(
-    () => session.value?.roomCode,
-    async code => {
-      if (!code) return
-      const invitationUrl = new URL(
-        `${import.meta.env.BASE_URL}online.html`,
-        window.location.origin
-      )
-      invitationUrl.searchParams.set('room', code)
-      invitationUrl.searchParams.set('v', applicationVersion)
-      qrCodeUrl.value = await QRCode.toDataURL(invitationUrl.toString(), {
-        errorCorrectionLevel: 'M',
-        margin: 1,
-        width: 240,
-      })
+  watch(invitationUrl, async url => {
+    if (!url) {
+      qrCodeUrl.value = ''
+      return
     }
-  )
+    qrCodeUrl.value = await QRCode.toDataURL(url, {
+      errorCorrectionLevel: 'M',
+      margin: 1,
+      width: 240,
+    })
+  })
 
   watch(
     () => room.value?.settings,
@@ -437,7 +545,52 @@
     }
   )
 
+  let observedGameStatus: string | null = null
+  let currentGameResumed = false
+  let resumedFlagConsumed = false
+
+  watch(
+    () => game.value?.status ?? null,
+    nextStatus => {
+      if (nextStatus === null) {
+        observedGameStatus = null
+        return
+      }
+      const previousStatus = observedGameStatus
+      observedGameStatus = nextStatus
+      const base = telemetryBase()
+
+      if (nextStatus === 'playing' && previousStatus !== 'playing') {
+        if (previousStatus === 'finished') {
+          currentGameResumed = false
+          gameTelemetry.trackEvent('online_game_started', { ...base, rematch: '1' })
+        } else if (!resumedFlagConsumed && resumedConnection) {
+          currentGameResumed = true
+          gameTelemetry.trackEvent('online_game_started', { ...base, resumed: '1' })
+        } else {
+          currentGameResumed = false
+          gameTelemetry.trackEvent('online_game_started', base)
+        }
+        resumedFlagConsumed = true
+        return
+      }
+
+      if (nextStatus === 'finished' && previousStatus === 'playing') {
+        gameTelemetry.trackEvent('online_game_completed', {
+          ...base,
+          ...(currentGameResumed ? { resumed: '1' } : {}),
+        })
+      }
+    }
+  )
+
   onMounted(async () => {
+    gameTelemetry.trackEvent('online_entry', {
+      invited: invitedRoomCode ? '1' : '0',
+      resumed: resumedConnection ? '1' : '0',
+      webview: telemetryWebviewKind(),
+      channel: telemetryChannel(),
+    })
     clockTimer = window.setInterval(() => {
       currentTime.value = Date.now()
     }, 250)
@@ -452,6 +605,7 @@
   onUnmounted(() => {
     if (clockTimer !== undefined) window.clearInterval(clockTimer)
     if (momentumRewardNoticeTimer !== undefined) window.clearTimeout(momentumRewardNoticeTimer)
+    if (inviteFeedbackTimer !== undefined) window.clearTimeout(inviteFeedbackTimer)
     client.close()
   })
 </script>
@@ -477,7 +631,9 @@
     <p v-if="errorMessage" class="error-banner" role="alert">{{ errorMessage }}</p>
 
     <section v-if="!session" class="online-card join-card">
-      <h2>{{ invitedRoomCode ? '加入受邀房间' : '创建或加入房间' }}</h2>
+      <h2>
+        {{ invitedRoomCode ? '加入受邀房间' : embeddedBrowser ? '加入房间' : '创建或加入房间' }}
+      </h2>
       <div v-if="invitedRoomCode" class="invite-target">
         <p class="eyebrow">受邀房间</p>
         <strong class="room-code" data-testid="invite-room-code">{{ invitedRoomCode }}</strong>
@@ -515,42 +671,103 @@
         </a>
       </template>
       <template v-else>
-        <button
-          class="btn btn-primary"
-          data-testid="create-room"
-          :disabled="status !== 'connected' || !nickname.trim()"
-          @click="createRoom"
-        >
-          创建房间
-        </button>
-        <div class="join-divider"><span>或输入 6 位房间码</span></div>
-        <label>
-          房间码
-          <input
-            v-model="roomCodeInput"
-            maxlength="6"
-            autocapitalize="characters"
-            placeholder="ABC234"
-          />
-        </label>
-        <button
-          class="btn btn-secondary"
-          data-testid="join-room"
-          :disabled="status !== 'connected' || !nickname.trim() || roomCodeInput.length !== 6"
-          @click="joinRoom"
-        >
-          加入房间
-        </button>
+        <template v-if="embeddedBrowser">
+          <label>
+            房间码
+            <input
+              v-model="roomCodeInput"
+              data-testid="room-code-input"
+              maxlength="6"
+              autocapitalize="characters"
+              placeholder="ABC234"
+            />
+          </label>
+          <button
+            class="btn btn-primary"
+            data-testid="join-room"
+            :disabled="status !== 'connected' || !nickname.trim() || roomCodeInput.length !== 6"
+            @click="joinRoom"
+          >
+            加入房间
+          </button>
+          <div class="join-divider"><span>或新建一间房</span></div>
+          <button
+            class="btn btn-secondary"
+            data-testid="create-room"
+            :disabled="status !== 'connected' || !nickname.trim()"
+            @click="createRoom"
+          >
+            创建房间
+          </button>
+        </template>
+        <template v-else>
+          <button
+            class="btn btn-primary"
+            data-testid="create-room"
+            :disabled="status !== 'connected' || !nickname.trim()"
+            @click="createRoom"
+          >
+            创建房间
+          </button>
+          <div class="join-divider"><span>或输入 6 位房间码</span></div>
+          <label>
+            房间码
+            <input
+              v-model="roomCodeInput"
+              data-testid="room-code-input"
+              maxlength="6"
+              autocapitalize="characters"
+              placeholder="ABC234"
+            />
+          </label>
+          <button
+            class="btn btn-secondary"
+            data-testid="join-room"
+            :disabled="status !== 'connected' || !nickname.trim() || roomCodeInput.length !== 6"
+            @click="joinRoom"
+          >
+            加入房间
+          </button>
+        </template>
       </template>
     </section>
 
     <template v-else-if="room">
       <section v-if="room.status === 'lobby'" class="online-grid">
         <div class="online-card invite-card">
-          <p class="eyebrow">房间码</p>
+          <p class="eyebrow">房间邀请卡</p>
           <strong class="room-code" data-testid="room-code">{{ session.roomCode }}</strong>
           <img v-if="qrCodeUrl" :src="qrCodeUrl" alt="加入本房间的二维码" class="room-qr" />
           <p>让其他玩家扫码加入；房间会自动带入，无需手动输入房间码。</p>
+          <label class="invite-link-label" for="room-invite-link">直达房间链接</label>
+          <input
+            id="room-invite-link"
+            ref="inviteLinkInput"
+            class="invite-link-input"
+            data-testid="room-invite-link"
+            :value="invitationUrl"
+            readonly
+            @focus="($event.target as HTMLInputElement).select()"
+          />
+          <div class="invite-share-actions">
+            <button
+              class="btn btn-primary"
+              data-testid="copy-room-invite"
+              @click="copyInvitationLink"
+            >
+              {{ inviteCopied ? '已复制邀请链接' : '复制邀请链接' }}
+            </button>
+            <button
+              v-if="nativeShareAvailable"
+              class="btn btn-secondary"
+              data-testid="share-room-invite"
+              @click="shareInvitation"
+            >
+              系统分享
+            </button>
+          </div>
+          <p v-if="inviteCopyFallback" class="hint">无法自动复制，请长按上方链接手动复制。</p>
+          <p v-if="inviteShareError" class="hint error-hint">{{ inviteShareError }}</p>
         </div>
 
         <div class="online-card roster-card">
@@ -1295,6 +1512,19 @@
             <p v-for="entry in game.victorySettlement" :key="entry.playerId">
               {{ playerNickname(entry.playerId) }}：第 {{ entry.place }} 名，{{ entry.count }} 次
             </p>
+            <button
+              v-if="isHost"
+              class="btn btn-primary"
+              data-testid="restart-online-game"
+              :disabled="room.players.some(player => !player.connected)"
+              @click="restartGame"
+            >
+              再来一局（同房间、同设置）
+            </button>
+            <p v-if="isHost && room.players.some(player => !player.connected)" class="hint">
+              等待所有玩家恢复连接后可以再来一局。
+            </p>
+            <p v-else-if="!isHost" class="hint">等待主持人发起再来一局。</p>
             <a
               v-if="room.achievementClaimUrl"
               class="btn btn-primary"

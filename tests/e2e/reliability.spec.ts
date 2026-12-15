@@ -2687,3 +2687,100 @@ test('invalid legacy board cache does not break startup', async ({ page }, testI
   expect(pageErrors).toEqual([])
   await migrationPage.close()
 })
+
+test('未完成对局使用应用内恢复卡片，放弃后保留 7 天并可从首页继续', async ({
+  browser,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chrome')
+  test.setTimeout(60_000)
+
+  const context = await browser.newContext({
+    locale: 'zh-CN',
+    viewport: { width: 1280, height: 900 },
+  })
+  const page = await context.newPage()
+  await page.addInitScript(() => {
+    localStorage.setItem('autoGuideEnabled', 'false')
+    localStorage.setItem(
+      'hasShownGuide',
+      JSON.stringify(['intro', 'board_settings', 'settings', 'game'])
+    )
+  })
+
+  const snapshotKey = 'flying-chess-local-session-snapshot'
+  const archiveKey = 'flying-chess-local-session-archive'
+  const readStorage = (key: string) => page.evaluate(name => localStorage.getItem(name), key)
+
+  try {
+    await page.goto('/flying-chess/')
+    await page.getByTestId('mode-party').click()
+    await page.getByTestId('quick-start-game').click()
+    await expect(page.getByTestId('party-status')).toBeVisible()
+    await expect(page.locator('.game-board')).toBeVisible()
+    await expect.poll(() => readStorage(snapshotKey), { timeout: 10_000 }).not.toBeNull()
+
+    await page.reload()
+    await expect(page.getByTestId('resume-card')).toBeVisible()
+    await expect(page.locator('.resume-card-players li')).toHaveCount(2)
+    await page.getByTestId('resume-continue').click()
+    await expect(page.getByTestId('party-status')).toBeVisible()
+    await expect(page.getByTestId('resume-card')).toHaveCount(0)
+
+    await expect.poll(() => readStorage(snapshotKey), { timeout: 10_000 }).not.toBeNull()
+
+    await page.reload()
+    await expect(page.getByTestId('resume-card')).toBeVisible()
+    await page.getByTestId('resume-abandon').click()
+    await expect(page.getByTestId('resume-archived-banner')).toBeVisible()
+    expect(await readStorage(snapshotKey)).toBeNull()
+    expect(await readStorage(archiveKey)).not.toBeNull()
+
+    await page.getByTestId('resume-archived').click()
+    await expect(page.getByTestId('party-status')).toBeVisible()
+    expect(await readStorage(archiveKey)).toBeNull()
+  } finally {
+    await context.close()
+  }
+})
+
+test('同场传手机模式在每回合前交接，并可在局内关闭提醒', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chrome')
+
+  await page.addInitScript(() => {
+    localStorage.setItem('flying-chess-pass-device-v1', '1')
+  })
+  await page.goto('/flying-chess/')
+  await expect(page.getByTestId('pass-device-toggle')).toBeChecked()
+
+  await page.getByTestId('mode-party').click()
+  await page.getByTestId('quick-start-game').click()
+  const overlay = page.getByTestId('pass-device-overlay')
+  await expect(overlay).toBeVisible()
+  await expect(overlay).toContainText('把设备交给')
+
+  await page.getByTestId('pass-device-confirm').click()
+  await expect(overlay).toHaveCount(0)
+  await expect(page.getByTestId('party-status')).toBeVisible()
+
+  await page.evaluate(() => {
+    const debug = window as typeof window & {
+      gameState: { currentPlayerIndex: number; players: unknown[] }
+    }
+    debug.gameState.currentPlayerIndex =
+      (debug.gameState.currentPlayerIndex + 1) % debug.gameState.players.length
+  })
+  await expect(overlay).toBeVisible()
+  await page.getByTestId('pass-device-disable').click()
+  await expect(overlay).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('flying-chess-pass-device-v1'))).toBe('1')
+
+  // “本局不再提醒”只静音本局，不改变首页偏好。
+  await page.evaluate(() => {
+    const debug = window as typeof window & {
+      gameState: { currentPlayerIndex: number; players: unknown[] }
+    }
+    debug.gameState.currentPlayerIndex =
+      (debug.gameState.currentPlayerIndex + 1) % debug.gameState.players.length
+  })
+  await expect(overlay).toHaveCount(0)
+})

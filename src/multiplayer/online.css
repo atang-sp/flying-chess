@@ -209,6 +209,37 @@
   background: white;
 }
 
+.invite-link-label {
+  display: block;
+  margin: 0.9rem 0 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.invite-link-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.65rem 0.8rem;
+  border: var(--glass-border);
+  border-radius: var(--radius-md);
+  background: #10251f;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.invite-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.invite-share-actions .btn {
+  flex: 1 1 150px;
+}
+
 .card-title-row {
   display: flex;
   align-items: center;

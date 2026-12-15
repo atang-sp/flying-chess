@@ -59,8 +59,13 @@ test('扫码受邀页突出加入动作，并允许两名玩家确认后开局',
     await host.getByTestId('create-room').click()
     const roomCode = (await host.getByTestId('room-code').textContent())?.trim()
     expect(roomCode).toMatch(/^[A-Z2-9]{6}$/)
+    const inviteLink = await host.getByTestId('room-invite-link').inputValue()
+    expect(inviteLink).toContain(`room=${roomCode}`)
+    expect(inviteLink).toContain('src=room_invite')
+    await expect(host.getByTestId('copy-room-invite')).toBeVisible()
     const invitationUrl = new URL(await decodeInvitationQrCode(host))
     expect(invitationUrl.searchParams.get('room')).toBe(roomCode)
+    expect(invitationUrl.searchParams.get('src')).toBe('room_invite')
     expect(invitationUrl.searchParams.get('v')).toMatch(
       new RegExp(`^${packageJson.version}(?:-dev)?$`)
     )
@@ -122,6 +127,25 @@ test('扫码受邀页突出加入动作，并允许两名玩家确认后开局',
   } finally {
     await hostContext.close()
     await guestContext.close()
+  }
+})
+
+test('应用内浏览器把加入房间放在建房之前', async ({ browser }, testInfo) => {
+  const options = projectContextOptions(testInfo.project.name, testInfo.project.use.viewport)
+  options.userAgent =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.50'
+  const context = await browser.newContext(options)
+  const page = await context.newPage()
+
+  try {
+    await page.goto('/flying-chess/online.html')
+    await expect(page.getByRole('heading', { name: '加入房间', exact: true })).toBeVisible()
+    const joinBox = await page.getByTestId('join-room').boundingBox()
+    const createBox = await page.getByTestId('create-room').boundingBox()
+    expect(joinBox?.y ?? 0).toBeLessThan(createBox?.y ?? 0)
+    await expect(page.getByTestId('copy-room-invite')).toHaveCount(0)
+  } finally {
+    await context.close()
   }
 })
 

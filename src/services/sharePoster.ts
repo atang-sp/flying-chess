@@ -1,7 +1,8 @@
 import QRCode from 'qrcode'
+import { RECRUIT_ENTRY_URL } from './inviteLinks'
 
 // A public entry link, never the current URL (which may carry auth/room tokens).
-export const POSTER_GAME_URL = 'https://atang-sp.github.io/flying-chess/'
+export const POSTER_GAME_URL = RECRUIT_ENTRY_URL
 
 export interface SharePosterContent {
   readonly brand: string

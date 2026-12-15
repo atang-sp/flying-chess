@@ -136,8 +136,12 @@ if (stats.visits) {
   line('人均时长', duration(stats.totaltime / stats.visits))
 }
 
-const sessions = events.find(event => event.x === 'game_started')?.y ?? 0
-const completes = events.find(event => event.x === 'game_completed')?.y ?? 0
+const eventCount = name => events.find(event => event.x === name)?.y ?? 0
+const sessions = eventCount('game_started')
+const completes = eventCount('game_completed')
+const resumed = eventCount('game_resumed')
+const abandonedResume = eventCount('game_abandoned')
+const passDevice = eventCount('pass_device')
 
 console.log('\n■ 事件')
 if (events.length === 0) {
@@ -149,11 +153,41 @@ if (events.length === 0) {
   }
 }
 
-if (sessions > 0) {
-  console.log('\n■ 已知漏斗（部分 —— 新的漏斗事件需要部署后才有数据）')
-  line('开局', `${num(sessions)}（占访客 ${pct(sessions / Math.max(stats.visitors, 1))}）`)
+if (sessions > 0 || resumed > 0 || abandonedResume > 0) {
+  console.log('\n■ 本地对局漏斗（新口径从部署后开始累计）')
+  line('新开局', `${num(sessions)}（占访客 ${pct(sessions / Math.max(stats.visitors, 1))}）`)
+  line('续局恢复', `${num(resumed)}（不计入开局分母）`)
+  line('放弃恢复', num(abandonedResume))
   line('玩完', `${num(completes)}`)
-  line('局内完成率', pct(completes / sessions))
+  line('开局完成率', pct(completes / Math.max(sessions, 1)))
+  if (passDevice > 0) line('传手机交接', num(passDevice))
+  if (resumed > 0) {
+    line('续局说明', '完成事件带 resumed=1，需在 Umami 里按属性拆分')
+  }
+}
+
+const onlineEntry = eventCount('online_entry')
+if (onlineEntry > 0) {
+  const created = eventCount('online_room_created')
+  const joined = eventCount('online_room_joined')
+  const started = eventCount('online_game_started')
+  const finished = eventCount('online_game_completed')
+  const rematches = eventCount('online_rematch')
+  console.log('\n■ 联机漏斗（按客户端事件计数）')
+  line('进入联机', num(onlineEntry))
+  line('建房', `${num(created)}（占进入 ${pct(created / onlineEntry)}）`)
+  line('加入房间', `${num(joined)}（占进入 ${pct(joined / onlineEntry)}）`)
+  line('开局', `${num(started)}（含重开标记）`)
+  line('完成', num(finished))
+  line('重开', num(rematches))
+}
+
+const recruitShared = eventCount('recruit_poster_shared')
+const roomInviteShared = eventCount('room_invite_shared')
+if (recruitShared > 0 || roomInviteShared > 0) {
+  console.log('\n■ 分享物料（按物料分别计数）')
+  line('招募卡', num(recruitShared))
+  line('房间邀请卡', num(roomInviteShared))
 }
 
 const section = (title, rows, limit = 15) => {
