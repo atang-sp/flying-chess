@@ -35,6 +35,7 @@
   } from '../utils/cache'
   import { storageRevision } from '../services/syncRuntime'
   import { gameTelemetry } from '../services/gameTelemetry'
+  import { usePassDevicePreference } from '../composables/usePassDevice'
   import { supportsWebRtc, isEmbeddedBrowser } from '../utils/environment'
   import { SecureRandom } from '../utils/secureRandom'
   import { devLog } from '../utils/logger'
@@ -79,10 +80,22 @@
     ): void
     (e: 'mode-selected', mode: GameMode): void
     (e: 'language-changed', lang: string): void
+    (e: 'resume-archived'): void
+    (e: 'dismiss-archived'): void
+  }
+
+  interface ResumeSummary {
+    timestamp: number
+    players: Array<{ name: string; position: number }>
+  }
+
+  interface Props {
+    initialMode: GameMode
+    resumeSummary?: ResumeSummary | null
   }
 
   const { t } = useI18n()
-  const props = defineProps<{ initialMode: GameMode }>()
+  const props = defineProps<Props>()
   const emit = defineEmits<Emits>()
 
   // 玩家配置状态（默认2人以兼容既有端到端测试与快速对决）
@@ -106,6 +119,15 @@
   const victoryConfig = ref<VictoryConfig>(loadVictoryConfig())
   const eventDeck = ref<readonly PartyEventCard[]>(loadPartyEventDeck())
   const localProgress = ref(loadLocalProgress())
+  const { enabled: passDeviceEnabled, setEnabled: setPassDeviceEnabled } = usePassDevicePreference()
+  const updatePassDevicePreference = (event: Event) => {
+    const enabled = (event.target as HTMLInputElement).checked
+    setPassDeviceEnabled(enabled)
+    gameTelemetry.trackEvent('pass_device', {
+      action: enabled ? 'enabled' : 'disabled',
+      mode: selectedMode.value,
+    })
+  }
   let applyingStoredState = 0
   const studioConfig = ref<PartyStudioConfig>(loadPartyStudioConfig())
 
@@ -423,6 +445,14 @@
       opacity: particle.opacity,
     }
   }
+
+  const formatResumeTime = (timestamp: number): string => {
+    try {
+      return new Date(timestamp).toLocaleString(currentLanguage.value)
+    } catch {
+      return new Date(timestamp).toLocaleString()
+    }
+  }
 </script>
 
 <template>
@@ -440,6 +470,36 @@
     <!-- 主内容 -->
     <div class="intro-content">
       <EmbeddedBrowserNotice />
+
+      <section
+        v-if="resumeSummary"
+        class="intro-resume-banner"
+        data-testid="resume-archived-banner"
+      >
+        <div class="intro-resume-copy">
+          <strong>{{ $t('resume_banner_title') }}</strong>
+          <span>
+            {{ formatResumeTime(resumeSummary.timestamp) }} ·
+            {{ resumeSummary.players.map(player => player.name).join(' / ') }}
+          </span>
+        </div>
+        <div class="intro-resume-actions">
+          <button
+            class="btn btn-primary"
+            data-testid="resume-archived"
+            @click="emit('resume-archived')"
+          >
+            {{ $t('demo_continue') }}
+          </button>
+          <button
+            class="intro-resume-dismiss"
+            data-testid="dismiss-archived"
+            @click="emit('dismiss-archived')"
+          >
+            {{ $t('resume_banner_dismiss') }}
+          </button>
+        </div>
+      </section>
 
       <!-- 语言选择器 / Language Switcher -->
       <!-- 语言选择器 / Language Switcher -->
@@ -726,6 +786,21 @@
         </p>
       </div>
 
+      <div v-if="playerCount >= 2" class="pass-device-section">
+        <label class="pass-device-toggle">
+          <input
+            type="checkbox"
+            :checked="passDeviceEnabled"
+            data-testid="pass-device-toggle"
+            @change="updatePassDevicePreference"
+          />
+          <span class="pass-device-copy">
+            <strong>{{ $t('pass_device_title') }}</strong>
+            <small>{{ $t('pass_device_desc') }}</small>
+          </span>
+        </label>
+      </div>
+
       <button
         type="button"
         class="achievements-entry"
@@ -1000,6 +1075,66 @@
     max-width: min(900px, 95vw);
     padding: clamp(1rem, 4vw, 2rem);
     position: relative;
+  }
+
+  .intro-resume-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+    max-width: 640px;
+    margin: 0 auto 1.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    border: 1px solid rgb(225 194 127 / 0.35);
+    background: linear-gradient(135deg, rgb(225 194 127 / 0.12), rgb(83 52 131 / 0.24));
+    text-align: left;
+  }
+
+  .intro-resume-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .intro-resume-copy strong {
+    color: var(--text-primary);
+    font-size: 0.95rem;
+  }
+
+  .intro-resume-copy span {
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .intro-resume-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .intro-resume-actions .btn {
+    min-height: 36px;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.88rem;
+  }
+
+  .intro-resume-dismiss {
+    background: none;
+    border: 0;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 0.4rem 0.25rem;
+  }
+
+  .intro-resume-dismiss:hover {
+    color: var(--text-primary);
   }
 
   /* 标题区域 */
@@ -1586,6 +1721,48 @@
 
   .name-input:focus + .input-glow {
     opacity: 1;
+  }
+
+  .pass-device-section {
+    width: min(640px, 100%);
+    margin: 1rem auto 0;
+  }
+
+  .pass-device-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid rgb(223 196 142 / 0.2);
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.035);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .pass-device-toggle input {
+    width: 20px;
+    height: 20px;
+    margin: 0.1rem 0 0;
+    accent-color: #cbaa63;
+    flex-shrink: 0;
+  }
+
+  .pass-device-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .pass-device-copy strong {
+    color: var(--text-primary);
+    font-size: 0.92rem;
+  }
+
+  .pass-device-copy small {
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    line-height: 1.45;
   }
 
   /* 操作区域 */

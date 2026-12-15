@@ -47,6 +47,7 @@ export const PARTY_EVENT_DECK_STORAGE_KEY = 'flying-chess-party-event-deck'
 export const LOCAL_PROGRESS_STORAGE_KEY = 'flying-chess-local-progress-v1'
 export const PARTY_STUDIO_STORAGE_KEY = 'flying-chess-party-studio-v1'
 export const LOCAL_GAME_SESSION_SNAPSHOT_KEY = 'flying-chess-local-session-snapshot'
+export const LOCAL_GAME_SESSION_ARCHIVE_KEY = 'flying-chess-local-session-archive'
 export const LOCALE_STORAGE_KEY = 'flying-chess-locale'
 export const LOCAL_GAME_STORAGE_KEYS = [
   GAME_CONFIG_STORAGE_KEY,
@@ -58,6 +59,7 @@ export const LOCAL_GAME_STORAGE_KEYS = [
   LOCAL_PROGRESS_STORAGE_KEY,
   PARTY_STUDIO_STORAGE_KEY,
   LOCAL_GAME_SESSION_SNAPSHOT_KEY,
+  LOCAL_GAME_SESSION_ARCHIVE_KEY,
   LOCALE_STORAGE_KEY,
   'hasShownGuide',
   'autoGuideEnabled',
@@ -75,9 +77,37 @@ export interface LocalGameSnapshot {
   timestamp: number
 }
 
+export interface ArchivedLocalGameSnapshot extends LocalGameSnapshot {
+  archivedAt: number
+}
+
+type LocalGameSnapshotStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+
+function parseLocalGameSnapshot(raw: string | null): LocalGameSnapshot | null {
+  if (!raw) return null
+  try {
+    const parsed = JSON.parse(raw)
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      typeof parsed.timestamp === 'number' &&
+      parsed.gameState &&
+      Array.isArray(parsed.gameState.players) &&
+      parsed.gameState.players.length > 0 &&
+      Array.isArray(parsed.gameState.board) &&
+      parsed.gameState.board.length > 0
+    ) {
+      return parsed as LocalGameSnapshot
+    }
+  } catch {
+    // Malformed payloads are treated as missing below.
+  }
+  return null
+}
+
 export function saveLocalGameSnapshot(
   snapshot: Omit<LocalGameSnapshot, 'timestamp'>,
-  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = scopedStorage
+  storage: LocalGameSnapshotStorage = scopedStorage
 ): boolean {
   try {
     storage.setItem(
@@ -97,40 +127,66 @@ export function saveLocalGameSnapshot(
 // 单机进度快照有效期：24 小时
 const SNAPSHOT_TTL = 1000 * 60 * 60 * 24
 
+// 玩家选择“放弃并新开”后仍保留 7 天，首页可继续。
+const ARCHIVED_SNAPSHOT_TTL = 1000 * 60 * 60 * 24 * 7
+
 export function loadLocalGameSnapshot(
-  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = scopedStorage,
+  storage: LocalGameSnapshotStorage = scopedStorage,
   ttl: number = SNAPSHOT_TTL
 ): LocalGameSnapshot | null {
   const raw = storage.getItem(LOCAL_GAME_SESSION_SNAPSHOT_KEY)
   if (!raw) return null
-  try {
-    const parsed = JSON.parse(raw)
-    if (
-      parsed &&
-      typeof parsed === 'object' &&
-      typeof parsed.timestamp === 'number' &&
-      Date.now() - parsed.timestamp < ttl &&
-      parsed.gameState &&
-      Array.isArray(parsed.gameState.players) &&
-      parsed.gameState.players.length > 0 &&
-      Array.isArray(parsed.gameState.board) &&
-      parsed.gameState.board.length > 0
-    ) {
-      return parsed as LocalGameSnapshot
-    }
+  const parsed = parseLocalGameSnapshot(raw)
+  if (!parsed || Date.now() - parsed.timestamp >= ttl) {
     // 已过期或数据不完整，清理残留
     storage.removeItem(LOCAL_GAME_SESSION_SNAPSHOT_KEY)
     return null
-  } catch {
-    storage.removeItem(LOCAL_GAME_SESSION_SNAPSHOT_KEY)
-    return null
+  }
+  return parsed
+}
+
+export function clearLocalGameSnapshot(storage: LocalGameSnapshotStorage = scopedStorage): void {
+  storage.removeItem(LOCAL_GAME_SESSION_SNAPSHOT_KEY)
+}
+
+export function archiveLocalGameSnapshot(
+  snapshot: LocalGameSnapshot,
+  storage: LocalGameSnapshotStorage = scopedStorage
+): boolean {
+  try {
+    storage.setItem(
+      LOCAL_GAME_SESSION_ARCHIVE_KEY,
+      JSON.stringify({ ...snapshot, archivedAt: Date.now() } satisfies ArchivedLocalGameSnapshot)
+    )
+    return true
+  } catch (error) {
+    console.warn('归档单机进度快照失败:', error)
+    return false
   }
 }
 
-export function clearLocalGameSnapshot(
-  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = scopedStorage
+export function loadArchivedLocalGameSnapshot(
+  storage: LocalGameSnapshotStorage = scopedStorage,
+  ttl: number = ARCHIVED_SNAPSHOT_TTL
+): ArchivedLocalGameSnapshot | null {
+  const raw = storage.getItem(LOCAL_GAME_SESSION_ARCHIVE_KEY)
+  if (!raw) return null
+  const parsed = parseLocalGameSnapshot(raw)
+  if (
+    !parsed ||
+    typeof (parsed as ArchivedLocalGameSnapshot).archivedAt !== 'number' ||
+    Date.now() - (parsed as ArchivedLocalGameSnapshot).archivedAt >= ttl
+  ) {
+    storage.removeItem(LOCAL_GAME_SESSION_ARCHIVE_KEY)
+    return null
+  }
+  return parsed as ArchivedLocalGameSnapshot
+}
+
+export function clearArchivedLocalGameSnapshot(
+  storage: LocalGameSnapshotStorage = scopedStorage
 ): void {
-  storage.removeItem(LOCAL_GAME_SESSION_SNAPSHOT_KEY)
+  storage.removeItem(LOCAL_GAME_SESSION_ARCHIVE_KEY)
 }
 
 // ============================================

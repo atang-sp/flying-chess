@@ -1,5 +1,14 @@
 # 飞行棋 Release Notes
 
+## v1.24.0 — 续局保留、同场传手机、联机再来一局与邀请归因（2026-12-15）
+
+- **未完成对局恢复与 7 天保留**：新增本地存档归档机制，放弃后快照保留 7 天；首页展示未完成对局恢复横幅/卡片（含上次保存时间、玩家当前位置、`继续对局` / `放弃并新开` / `暂时不用` 操作），并在遥测中拆出 `game_resumed`、`game_abandoned` 与续局完成标记。
+- **同场传手机交接遮罩（Pass Device）**：新增 `PassDeviceOverlay.vue` 与 `usePassDevice.ts`，开局前可选开启，回合切换时要求下一位玩家确认接手，支持本局一键关闭提醒并上报 `pass_device`。
+- **联机升温局再来一局与邀请分享加固**：`packages/game-core/src/onlineProtocol.ts` 与 `apps/room-server/src/server.ts` 新增 `restart_game` 协议（房主在终局后全员在线时一键重开，重置局内状态与成就领取链接）；`src/multiplayer/App.vue` 增强邀请链接一键复制（含选中降级）与系统原生分享。
+- **邀请归因与联机/本地漏斗完善**：新增 `src/services/inviteLinks.ts`（招募卡 `?src=recruit`、房间邀请 `?src=room_invite`）和 `src/services/telemetryContext.ts`（人数分桶、本地局数分桶、WebView 识别与渠道归因）；补齐联机漏斗（`online_entry` / `online_room_created` / `online_room_joined` / `online_game_started` / `online_game_completed` / `online_rematch`）与分享归因事件，更新 `scripts/umami-report.mjs` 周报输出与 10 种语言文案。
+
+---
+
 ## v1.23.0 — 移动端对局布局、暂停入口加固与构建产物清理（2026-12-13）
 
 - **棋盘全域防遮挡（P0）**：进入游戏对局后，移动端自动隐藏左下角常驻的 4 个系统悬浮按钮（语言切换、配置导出、账户登录、引导偏好），彻底消除对棋盘左下方 31 格与 40 格终点等关键格子的遮挡与误触。

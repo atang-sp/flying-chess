@@ -22,7 +22,11 @@ import {
   saveLocalGameSnapshot,
   loadLocalGameSnapshot,
   clearLocalGameSnapshot,
+  archiveLocalGameSnapshot,
+  loadArchivedLocalGameSnapshot,
+  clearArchivedLocalGameSnapshot,
   LOCAL_GAME_SESSION_SNAPSHOT_KEY,
+  LOCAL_GAME_SESSION_ARCHIVE_KEY,
 } from '../utils/cache'
 import { normalizeConfigSnapshot } from '@flying-chess/game-core/config'
 import { DEFAULT_PARTY_EVENT_DECK } from '@flying-chess/game-core/party-events'
@@ -295,5 +299,71 @@ describe('本地游戏数据清理', () => {
     clearLocalGameSnapshot(storage)
     expect(loadLocalGameSnapshot(storage)).toBeNull()
     expect(LOCAL_GAME_STORAGE_KEYS).toContain(LOCAL_GAME_SESSION_SNAPSHOT_KEY)
+  })
+
+  it('放弃恢复后把快照归档 7 天，并可单独读取与清除', () => {
+    const values = new Map<string, string>()
+    const storage = {
+      getItem(key: string) {
+        return values.get(key) ?? null
+      },
+      setItem(key: string, value: string) {
+        values.set(key, value)
+      },
+      removeItem(key: string) {
+        values.delete(key)
+      },
+    } as unknown as Storage
+    const defaults = normalizeConfigSnapshot(undefined)
+    const mockSnapshot = {
+      gameState: {
+        players: [
+          {
+            id: 1,
+            name: 'Player 1',
+            position: 7,
+            color: '#ff0000',
+            isMoving: false,
+            hasTakenOff: true,
+            isWinner: false,
+          },
+        ],
+        currentPlayerIndex: 0,
+        diceValue: null,
+        gameStatus: 'waiting' as const,
+        winner: null,
+        board: [
+          { id: 1, position: 1, type: 'normal', color: '#ff0000', description: '' },
+        ] as unknown as BoardCell[],
+        punishmentConfig: defaults.punishmentConfig,
+        boardConfig: defaults.boardConfig,
+        pendingEffect: null,
+      },
+      turnCount: 6,
+      trapConfig: [],
+      activeMode: 'party' as const,
+    }
+
+    expect(saveLocalGameSnapshot(mockSnapshot, storage)).toBe(true)
+    const snapshot = loadLocalGameSnapshot(storage)
+    if (!snapshot) throw new Error('expected saved snapshot')
+
+    expect(archiveLocalGameSnapshot(snapshot, storage)).toBe(true)
+    clearLocalGameSnapshot(storage)
+    expect(loadLocalGameSnapshot(storage)).toBeNull()
+
+    const archived = loadArchivedLocalGameSnapshot(storage)
+    expect(archived?.gameState.players[0].position).toBe(7)
+    expect(archived?.activeMode).toBe('party')
+    expect(typeof archived?.timestamp).toBe('number')
+    expect(typeof archived?.archivedAt).toBe('number')
+
+    expect(loadArchivedLocalGameSnapshot(storage, 0)).toBeNull()
+    expect(values.has(LOCAL_GAME_SESSION_ARCHIVE_KEY)).toBe(false)
+
+    expect(archiveLocalGameSnapshot(snapshot, storage)).toBe(true)
+    clearArchivedLocalGameSnapshot(storage)
+    expect(loadArchivedLocalGameSnapshot(storage)).toBeNull()
+    expect(LOCAL_GAME_STORAGE_KEYS).toContain(LOCAL_GAME_SESSION_ARCHIVE_KEY)
   })
 })

@@ -48,7 +48,7 @@
       previewUrl.value = poster.dataUrl
       if (!generatedReported) {
         generatedReported = true
-        gameTelemetry.trackEvent('poster_generated')
+        gameTelemetry.trackEvent('poster_generated', { material: 'recruit' })
       }
     } catch {
       if (current === revision) error.value = t('poster_failed')
@@ -89,7 +89,7 @@
 
   function savePoster() {
     if (!posterFile.value || !previewUrl.value) return
-    gameTelemetry.trackEvent('share_clicked', { channel: 'download' })
+    gameTelemetry.trackEvent('recruit_poster_shared', { method: 'download' })
     const link = document.createElement('a')
     link.href = previewUrl.value
     link.download = posterFile.value.name
@@ -105,7 +105,7 @@
     try {
       // The PNG is ready before the click, preserving native user activation.
       await navigator.share({ files: [posterFile.value] })
-      gameTelemetry.trackEvent('share_clicked', { channel: 'native' })
+      gameTelemetry.trackEvent('recruit_poster_shared', { method: 'native' })
     } catch (reason) {
       if (!(reason instanceof DOMException && reason.name === 'AbortError')) {
         error.value = t('poster_share_failed')

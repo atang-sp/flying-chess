@@ -122,7 +122,7 @@ test('historical achievements do not replay after reload; poster exports offline
   expect(exported).toEqual({
     width: 900,
     height: 1200,
-    qr: 'https://atang-sp.github.io/flying-chess/',
+    qr: 'https://atang-sp.github.io/flying-chess/?src=recruit',
   })
   await page.getByRole('button', { name: '关闭海报', exact: true }).click()
   await page.context().setOffline(true)

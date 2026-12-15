@@ -112,6 +112,42 @@ describe('createGameTelemetry', () => {
     expect(adapter.events.map(e => e.name)).toEqual(['game_started'])
   })
 
+  it('records a resumed session separately from a new start', () => {
+    const adapter = new MemoryTelemetryAdapter()
+    const telemetry = createGameTelemetry({ adapter })
+
+    telemetry.resumeGame({ mode: 'party', player_count_bucket: '3_4' })
+    telemetry.finishGame('completed', 12)
+
+    expect(adapter.events.map(e => e.name)).toEqual(['game_resumed', 'game_completed'])
+    expect(adapter.events[0].data).toEqual({ mode: 'party', player_count_bucket: '3_4' })
+    expect(adapter.events[1].data).toMatchObject({
+      resumed: '1',
+      turn_count_bucket: '11_20',
+    })
+  })
+
+  it('records a declined resume as game_abandoned without activating a game', () => {
+    const adapter = new MemoryTelemetryAdapter()
+    const telemetry = createGameTelemetry({ adapter })
+
+    telemetry.abandonResume({ mode: 'classic' })
+    telemetry.finishGame('completed')
+
+    expect(adapter.events).toEqual([{ name: 'game_abandoned', data: { mode: 'classic' } }])
+  })
+
+  it('does not let resumeGame double-count while a game is already active', () => {
+    const adapter = new MemoryTelemetryAdapter()
+    const telemetry = createGameTelemetry({ adapter })
+
+    telemetry.startGame()
+    telemetry.resumeGame()
+    telemetry.abandonResume()
+
+    expect(adapter.events.map(e => e.name)).toEqual(['game_started'])
+  })
+
   it('ignores finishGame when no game is active', () => {
     const adapter = new MemoryTelemetryAdapter()
     const telemetry = createGameTelemetry({ adapter })
@@ -268,6 +304,8 @@ describe('createUmamiAdapter', () => {
 
     // 直接调 trackEvent 不能污染漏斗分子
     telemetry.trackEvent('game_started')
+    telemetry.trackEvent('game_resumed')
+    telemetry.trackEvent('game_abandoned')
     telemetry.trackEvent('game_completed')
 
     expect(adapter.events).toEqual([])
@@ -287,6 +325,6 @@ describe('createUmamiAdapter', () => {
       },
     })
 
-    expect(() => telemetry.trackEvent('share_clicked', { channel: 'native' })).not.toThrow()
+    expect(() => telemetry.trackEvent('recruit_poster_shared', { method: 'native' })).not.toThrow()
   })
 })
