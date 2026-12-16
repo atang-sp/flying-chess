@@ -74,7 +74,7 @@ jobs:
       - name: Build
         env:
           VITE_APP_VERSION: ${{ steps.version.outputs.version }}
-          VITE_ROOM_SERVER_URL: wss://rooms.atang-sp.run.place
+          VITE_ROOM_SERVER_URL: ${{ vars.VITE_ROOM_SERVER_URL || 'wss://rooms.spanking.cn.mt' }}
           VITE_UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
           VITE_UMAMI_SCRIPT_URL: ${{ vars.UMAMI_SCRIPT_URL }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || vars.VITE_SUPABASE_URL }}

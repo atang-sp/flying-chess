@@ -1,5 +1,12 @@
 # 飞行棋 Release Notes
 
+## v1.24.1 — 联机房间服域名切换至 `rooms.spanking.cn.mt`（2026-12-16）
+
+- **联机房间服切换**：将生产与默认联机 WebSocket 地址由 `wss://rooms.atang-sp.run.place` 切换至 `wss://rooms.spanking.cn.mt`，并在 GitHub Pages 部署工作流中支持通过 `VITE_ROOM_SERVER_URL` 仓库变量覆盖，便于后续平滑迁移至独立商业域名。
+- **部署模板与验收基线同步**：更新 `deploy/room-server/rooms.nginx.conf`、`deploy/room-server/flying-chess-room.service` 默认版本与证书路径，以及 `scripts/online-acceptance-evidence.mjs` 证书 SAN 校验域名。
+
+---
+
 ## v1.24.0 — 续局保留、同场传手机、联机再来一局与邀请归因（2026-12-15）
 
 - **未完成对局恢复与 7 天保留**：新增本地存档归档机制，放弃后快照保留 7 天；首页展示未完成对局恢复横幅/卡片（含上次保存时间、玩家当前位置、`继续对局` / `放弃并新开` / `暂时不用` 操作），并在遥测中拆出 `game_resumed`、`game_abandoned` 与续局完成标记。
