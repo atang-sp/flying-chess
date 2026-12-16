@@ -35,7 +35,7 @@
   } from '../services/telemetryContext'
   import { OnlineRoomClient, type OnlineConnectionStatus } from './roomClient'
 
-  const serverUrl = import.meta.env.VITE_ROOM_SERVER_URL ?? 'wss://rooms.atang-sp.run.place'
+  const serverUrl = import.meta.env.VITE_ROOM_SERVER_URL || 'wss://rooms.spanking.cn.mt'
   const SESSION_STORAGE_KEY = 'flying-chess-online-session-v1'
   const localGameUrl = import.meta.env.BASE_URL
   const onlineEntryUrl = `${import.meta.env.BASE_URL}online.html`

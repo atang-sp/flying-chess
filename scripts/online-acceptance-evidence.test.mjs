@@ -28,7 +28,7 @@ function validEvidence() {
     release: 'v1.12.4',
     publicGateway: {
       dnsResolved: true,
-      certificateSans: ['atang-sp.run.place', 'rooms.atang-sp.run.place'],
+      certificateSans: ['spanking.cn.mt', 'rooms.spanking.cn.mt'],
       httpsHealth: true,
       wssCreateJoinReconnect: true,
       evidenceRefs: ['evidence/public-gateway.json'],
@@ -190,7 +190,7 @@ describe('联机升温局验收证据', () => {
     const evidence = validEvidence()
     evidence.publicGateway = {
       dnsResolved: false,
-      certificateSans: ['atang-sp.run.place'],
+      certificateSans: ['spanking.cn.mt'],
       httpsHealth: false,
       wssCreateJoinReconnect: false,
       evidenceRefs: ['evidence/public-gateway.json'],

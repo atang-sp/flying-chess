@@ -142,8 +142,8 @@ export function verifyOnlineAcceptanceEvidence(evidence, context = {}) {
     ? publicGateway.certificateSans
     : []
   if (
-    !certificateSans.includes('atang-sp.run.place') ||
-    !certificateSans.includes('rooms.atang-sp.run.place')
+    !certificateSans.includes('spanking.cn.mt') ||
+    !certificateSans.includes('rooms.spanking.cn.mt')
   ) {
     fail('gateway.certificate', '公网证书 SAN 必须包含主域和房间子域')
   }
