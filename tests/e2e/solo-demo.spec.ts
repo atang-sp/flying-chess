@@ -17,7 +17,7 @@ test('solo demo walks a lone visitor through roll, punishment and finish', async
     return 'idle'
   }
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
 

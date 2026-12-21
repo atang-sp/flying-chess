@@ -139,7 +139,7 @@ function loadBrowserScript(options: UmamiScriptLoadOptions): void {
 export function createUmamiAdapter({
   websiteId,
   scriptUrl,
-  domain = 'atang-sp.github.io',
+  domain = 'ludo.spanking.cn.mt',
   loadScript = loadBrowserScript,
   getTracker = () => (window as typeof window & { umami?: UmamiTracker }).umami,
 }: UmamiAdapterOptions): TelemetryAdapter {

@@ -236,7 +236,7 @@ describe('createUmamiAdapter', () => {
       loadScript: options => {
         expect(options.attributes).toEqual({
           'data-website-id': '123e4567-e89b-12d3-a456-426614174000',
-          'data-domains': 'atang-sp.github.io',
+          'data-domains': 'ludo.spanking.cn.mt',
           'data-do-not-track': 'true',
           'data-exclude-search': 'true',
           'data-exclude-hash': 'true',

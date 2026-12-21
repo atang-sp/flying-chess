@@ -889,7 +889,7 @@
             <span class="dev-name">{{ $t('developer') }}</span>
             <!-- 论坛宣传链接 -->
             <a
-              href="https://atang-sp.run.place"
+              href="https://spanking.cn.mt"
               target="_blank"
               rel="noopener noreferrer"
               class="dev-link"

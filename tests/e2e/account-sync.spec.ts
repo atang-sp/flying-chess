@@ -112,7 +112,7 @@ async function prepare(page: Page, signedIn = true) {
     },
     { origin, userId, signedIn }
   )
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   return {
     rows,
     writes: () => writes,

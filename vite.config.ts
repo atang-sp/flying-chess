@@ -35,8 +35,8 @@ export default defineConfig(async ({ command, mode }) => {
         theme_color: '#ffffff',
         background_color: '#ffffff',
         display: 'standalone',
-        scope: '/flying-chess/',
-        start_url: '/flying-chess/',
+        scope: '/',
+        start_url: '/',
         icons: [
           {
             src: 'pwa-192x192.png',
@@ -68,7 +68,7 @@ export default defineConfig(async ({ command, mode }) => {
 
   return {
     plugins,
-    base: '/flying-chess/',
+    base: '/',
     test: {
       setupFiles: ['src/tests/setup.ts'],
       include: [

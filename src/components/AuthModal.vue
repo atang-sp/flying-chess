@@ -232,7 +232,7 @@
     if (origin.includes('localhost') || origin.includes('127.0.0.1')) {
       return origin + pathname
     }
-    return 'https://atang-sp.github.io/flying-chess/'
+    return 'https://ludo.spanking.cn.mt/'
   }
 
   /** X (Twitter) OAuth 2.0 */

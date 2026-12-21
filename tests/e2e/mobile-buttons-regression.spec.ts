@@ -10,7 +10,7 @@ test('Mobile icon buttons retain exact square box model and visible SVGs', async
     )
   })
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.locator('.start-btn').click()
   await page.getByRole('button', { name: '下一步', exact: true }).click()
 

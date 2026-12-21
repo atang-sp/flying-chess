@@ -32,7 +32,7 @@ const setProgress = async (page: Page, progress: Partial<LocalProgress['totals']
 test.describe('Progress Achievements', () => {
   test('all achievements locked by default', async ({ page }) => {
     await setProgress(page, {})
-    await page.goto('/flying-chess/')
+    await page.goto('/')
 
     // Open the details panel
     await page.getByTestId('my-achievements').click()
@@ -59,7 +59,7 @@ test.describe('Progress Achievements', () => {
       longestChain: 3,
       variantCompletions: { blindbox: 1, conditional: 1, deferred: 1, mutual: 1 },
     })
-    await page.goto('/flying-chess/')
+    await page.goto('/')
 
     await page.getByTestId('my-achievements').click()
     const panel = page.locator('.progress-panel')
@@ -89,7 +89,7 @@ test.describe('Progress Achievements', () => {
       longestChain: 7,
       variantCompletions: { blindbox: 1, conditional: 1, deferred: 1, mutual: 1, encore: 1 },
     })
-    await page.goto('/flying-chess/')
+    await page.goto('/')
 
     await page.getByTestId('my-achievements').click()
     const panel = page.locator('.progress-panel')
@@ -112,7 +112,7 @@ test.describe('Progress Achievements', () => {
 
   test('language switching works for achievements', async ({ page }) => {
     await setProgress(page, { completedGames: 1 })
-    await page.goto('/flying-chess/')
+    await page.goto('/')
 
     await page.getByTestId('my-achievements').click()
     const panel = page.locator('.progress-panel')

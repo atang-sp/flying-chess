@@ -70,7 +70,7 @@ VITE_SUPABASE_ANON_KEY=your-anon-key-here
 
 ### SP 社区论坛 (Discourse) OAuth
 
-> 论坛运行在 `atang-sp.run.place`，使用 Discourse 软件。
+> 论坛运行在 `spanking.cn.mt`，使用 Discourse 软件。
 > 服务器上已部署 DiscourseConnect OAuth2 Bridge 桥接服务（基于 Systemd 运行在 `8788` 端口，并通过 Nginx `/oauth/` 安全对外暴露）。
 
 **Supabase 控制台配置步骤：**
@@ -81,10 +81,10 @@ VITE_SUPABASE_ANON_KEY=your-anon-key-here
    - **Provider identifier**: `custom:discourse`
    - **Client ID**: `flying-chess`
    - **Client Secret**: 从安全配置读取已部署桥接器对应的值；不要使用文档示例密码或将凭据写入仓库。
-   - **Authorization URL**: `https://atang-sp.run.place/oauth/authorize`
-   - **Token URL**: `https://atang-sp.run.place/oauth/token`
-   - **User Info URL**: `https://atang-sp.run.place/oauth/userinfo`
-   - _(或直接使用 OIDC Issuer URL: `https://atang-sp.run.place/oauth`)_
+   - **Authorization URL**: `https://spanking.cn.mt/oauth/authorize`
+   - **Token URL**: `https://spanking.cn.mt/oauth/token`
+   - **User Info URL**: `https://spanking.cn.mt/oauth/userinfo`
+   - _(或直接使用 OIDC Issuer URL: `https://spanking.cn.mt/oauth`)_
 3. 点击 **Save** 保存并启用。
 
 用户在飞行棋点击「SP 社区论坛登录」时，将通过桥接器无缝跳转至论坛单点登录并完成身份认证。
@@ -99,6 +99,6 @@ VITE_SUPABASE_ANON_KEY=your-anon-key-here
 
 账号各自使用独立存储键，游客数据保留在原有本地键中。首次登录不自动上传游客数据；账号面板提供显式导入，导入会替换账号设置，历史进度按最大值合并。退出/切换账号后旧同步响应失效。
 
-邮箱注册、登录与密码找回分别操作。Supabase 的 Email confirmation 与 Password recovery 回调都应允许实际游戏地址 https://atang-sp.github.io/flying-chess/；SMTP/邮件投递及真实 OAuth 最终回调仍需真人账号验收。
+邮箱注册、登录与密码找回分别操作。Supabase 的 Email confirmation 与 Password recovery 回调都应允许实际游戏地址 https://ludo.spanking.cn.mt/；SMTP/邮件投递及真实 OAuth 最终回调仍需真人账号验收。
 
 完整实施状态和验收清单见 [ACCOUNT_SYSTEM_INTEGRATION_PLAN.md](./ACCOUNT_SYSTEM_INTEGRATION_PLAN.md)。

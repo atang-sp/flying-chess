@@ -23,7 +23,7 @@ WORKDIR /app
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=8787 \
-    ALLOWED_ORIGINS=https://atang-sp.github.io \
+    ALLOWED_ORIGINS=https://ludo.spanking.cn.mt \
     ROOM_SERVER_VERSION=${ROOM_SERVER_VERSION} \
     ROOM_SERVER_BUILD_SHA=${ROOM_SERVER_BUILD_SHA} \
     ROOM_DRAIN_TIMEOUT_MS=1800000
