@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
 async function startParty(page: Page) {
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.getByTestId('mode-party').click()
   await page.getByTestId('quick-start-game').click()
   await expect(page.locator('.game-board')).toBeVisible()
@@ -104,7 +104,7 @@ test('historical achievements do not replay after reload; poster exports offline
   await expect(page.getByTestId('poster-image')).toBeVisible()
   // Actual exported pixels, including QR decoding; no auth or room URL may leak.
   const exported = await page.getByTestId('poster-image').evaluate(async image => {
-    const { default: jsQR } = await import('/flying-chess/node_modules/.vite/deps/jsqr.js')
+    const { default: jsQR } = await import('/node_modules/.vite/deps/jsqr.js')
     const canvas = document.createElement('canvas')
     const img = image as HTMLImageElement
     canvas.width = img.naturalWidth
@@ -122,7 +122,7 @@ test('historical achievements do not replay after reload; poster exports offline
   expect(exported).toEqual({
     width: 900,
     height: 1200,
-    qr: 'https://atang-sp.github.io/flying-chess/?src=recruit',
+    qr: 'https://ludo.spanking.cn.mt/?src=recruit',
   })
   await page.getByRole('button', { name: '关闭海报', exact: true }).click()
   await page.context().setOffline(true)
@@ -197,7 +197,7 @@ test('both home modes expose locked achievements directly with keyboard return o
 }, testInfo) => {
   if (testInfo.project.name === 'mobile-chrome')
     await page.setViewportSize({ width: 320, height: 568 })
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   for (const mode of ['classic', 'party']) {
     await page.getByTestId(`mode-${mode}`).click()
     await expect(page.getByTestId('quick-start-game')).toBeInViewport({ ratio: 1 })
@@ -239,7 +239,7 @@ test('home achievement entry and close labels are translated in every existing l
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   for (const language of ['zh', 'en', 'ja', 'ko', 'de', 'es', 'fr', 'it', 'pt', 'ru']) {
     const dictionary = JSON.parse(
       readFileSync(`src/locales/${language === 'zh' ? 'zh-CN' : language}.json`, 'utf8')

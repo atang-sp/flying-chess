@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function startDefaultGame(page: Page) {
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.locator('.start-btn').click()
   await page.locator('.page-actions .btn-primary').click()
   await page.locator('.page-actions .btn-primary').click()
@@ -23,14 +23,14 @@ async function startDefaultGame(page: Page) {
 }
 
 async function openPunishmentSettings(page: Page) {
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.locator('.start-btn').click()
   await page.getByRole('button', { name: '下一步', exact: true }).click()
   await expect(page.locator('.ratio-distributor', { hasText: '部位设置' })).toBeVisible()
 }
 
 test('玩家人数图标按钮提供可读名称', async ({ page }) => {
-  await page.goto('/flying-chess/')
+  await page.goto('/')
 
   await expect(page.getByRole('button', { name: '减少玩家人数' })).toBeVisible()
   await expect(page.getByRole('button', { name: '增加玩家人数' })).toBeVisible()
@@ -67,7 +67,7 @@ test('删除最后一个部位时配置错误弹窗可见且可操作', async ({
 })
 
 test('导出弹窗遮罩层会隔离页面悬浮控件', async ({ page }) => {
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.locator('.export-btn').click()
   await expect(page.locator('.export-modal')).toBeVisible()
 
@@ -105,7 +105,7 @@ test('导出弹窗遮罩层会隔离页面悬浮控件', async ({ page }) => {
 test('超长机关描述可在手机弹窗内滚动并确认', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.addStyleTag({ content: '#__vue-devtools-container__ { display: none !important; }' })
   await page.evaluate(() => {
     const debugWindow = window as typeof window & {
@@ -194,7 +194,7 @@ test('手机上可轻点查看格子全文，并明确区分普通格和奖励�
 test('升温局把幕、轮次、筹码和玩家进度合并到统一 HUD', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.getByTestId('mode-party').click()
   await page.getByTestId('quick-start-game').click()
 
@@ -349,7 +349,7 @@ test('重构后的回合区保留掷骰和落格触觉反馈', async ({ page }, 
 })
 
 test('一键快速开局按钮可跳过配置直接进入经典对局并可掷骰', async ({ page }) => {
-  await page.goto('/flying-chess/')
+  await page.goto('/')
 
   // 验证模式推荐标识
   const modeClassic = page.getByTestId('mode-classic')
@@ -374,7 +374,7 @@ test('一键快速开局按钮可跳过配置直接进入经典对局并可掷�
 })
 
 test('双人快捷选择后点击快速开局直接生成2人对局', async ({ page }) => {
-  await page.goto('/flying-chess/')
+  await page.goto('/')
 
   // 快捷选择 2 人局
   const count2Btn = page.getByTestId('player-count-2')

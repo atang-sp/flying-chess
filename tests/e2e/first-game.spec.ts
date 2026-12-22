@@ -5,7 +5,7 @@ test('home toolbar menus remain within the viewport and persist guide preference
 }) => {
   await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
   await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'))
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.getByTitle('引导设置').click()
   await expect(page.locator('.settings-menu')).toBeInViewport({ ratio: 1 })
   const autoGuide = page.getByRole('checkbox', { name: '自动显示引导' })
@@ -28,7 +28,7 @@ test('first visit exposes three entries and starts locally without a guide', asy
 }, testInfo) => {
   if (testInfo.project.name === 'mobile-chrome')
     await page.setViewportSize({ width: 390, height: 664 })
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await expect(page.getByTestId('mode-classic')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByTestId('mode-party')).toContainText('本地升温局')
   await expect(page.getByTestId('online-party-entry')).toBeVisible()
@@ -45,7 +45,7 @@ test('party advanced action expands editors without starting or changing names',
 }, testInfo) => {
   if (testInfo.project.name === 'mobile-chrome')
     await page.setViewportSize({ width: 390, height: 664 })
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.getByTestId('mode-party').click()
   await expect(page.getByTestId('quick-start-game')).toBeInViewport({ ratio: 1 })
   await page.locator('.name-input').first().fill('Alice')
@@ -61,7 +61,7 @@ test('party advanced action expands editors without starting or changing names',
 })
 
 test('guide can be skipped and reopened and points to quick start', async ({ page }) => {
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   for (let attempt = 0; attempt < 2; attempt++) {
     await page.locator('.guide-btn').click()
     await expect(page.locator('.driver-popover')).toBeVisible()
@@ -81,7 +81,7 @@ test('short mobile viewport retains names after refresh and starts offline', asy
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile-chrome')
   await page.setViewportSize({ width: 320, height: 568 })
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   const name = page.locator('.name-input').first()
   await name.fill('Guest')
   await name.press('Enter')
@@ -103,7 +103,7 @@ test('short mobile viewport retains names after refresh and starts offline', asy
 test('page and punishment step changes cancel stale automatic guides', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') })
   await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'))
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.getByTitle('引导设置').click()
   await page.getByRole('checkbox', { name: '自动显示引导' }).check()
   await page.getByTitle('引导设置').click()

@@ -13,7 +13,7 @@ test('Mobile UI enhancements: clean in-game board, header pause, and sticky puni
     )
   })
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.getByTestId('quick-start-game').click()
   await expect(page.locator('.game-board')).toBeVisible()
 
@@ -53,7 +53,7 @@ test('Punishment display actions are sticky at the bottom in mobile viewport', a
   })
 
   // Start a game and verify punishment actions style
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.locator('.start-btn').click()
   await page.getByRole('button', { name: '下一步', exact: true }).click()
 

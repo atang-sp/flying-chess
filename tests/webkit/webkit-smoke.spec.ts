@@ -6,7 +6,7 @@ const SESSION_STORAGE_KEY = 'flying-chess-online-session-v1'
 test('iPhone WebKit exposes local defaults, optional editors and offline quick start', async ({
   page,
 }) => {
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await expect(page.locator('.driver-popover')).toBeHidden()
   await expect(page.getByTestId('online-party-entry')).toBeVisible()
   await page.getByTestId('mode-party').click()
@@ -25,7 +25,7 @@ test('iPhone WebKit exposes local defaults, optional editors and offline quick s
 })
 
 test('iPhone WebKit previews and saves a local achievement poster offline', async ({ page }) => {
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.getByTestId('quick-start-game').click()
   await expect(page.locator('.game-board')).toBeVisible()
   await page.evaluate(() => {
@@ -55,7 +55,7 @@ test('iPhone WebKit previews and saves a local achievement poster offline', asyn
 })
 
 test('iPhone WebKit home achievements stack offline posters and return focus', async ({ page }) => {
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   for (const mode of ['classic', 'party']) {
     await page.getByTestId(`mode-${mode}`).click()
     await page.getByTestId('my-achievements').click()
@@ -161,12 +161,12 @@ test('iPhone WebKit completes create, join, start, disconnect, resume, and refre
   })
 
   try {
-    await host.goto('/flying-chess/')
+    await host.goto('/')
     await expect(host.locator('.version-display')).toHaveText(`v${packageJson.version}`)
     await expect(host.getByTestId('mode-classic')).toHaveAttribute('aria-pressed', 'true')
     await host.getByTestId('mode-party').click()
     await host.getByTestId('online-party-entry').click()
-    await expect(host).toHaveURL(/\/flying-chess\/online\.html$/)
+    await expect(host).toHaveURL(/\/online\.html$/)
     await expect(host.getByText('房间服务已连接')).toBeVisible()
     await expect(host.getByText(`应用 v${packageJson.version}`, { exact: false })).toBeVisible()
 
@@ -175,7 +175,7 @@ test('iPhone WebKit completes create, join, start, disconnect, resume, and refre
     const roomCode = (await host.getByTestId('room-code').textContent())?.trim()
     expect(roomCode).toMatch(/^[A-Z2-9]{6}$/)
 
-    await guest.goto(`/flying-chess/online.html?room=${roomCode}`)
+    await guest.goto(`/online.html?room=${roomCode}`)
     await expect(guest.getByText('房间服务已连接')).toBeVisible()
     await guest.getByTestId('nickname').fill('WebKit 玩家二')
     await guest.getByTestId('color').selectOption('#4ecdc4')
@@ -205,7 +205,7 @@ test('iPhone WebKit completes create, join, start, disconnect, resume, and refre
       },
       { key: SESSION_STORAGE_KEY, storedSession: guestSession }
     )
-    await guest.goto('/flying-chess/online.html')
+    await guest.goto('/online.html')
     await expect(guest.getByText('房间服务已连接')).toBeVisible()
     await expect(guest.getByTestId('predict-high')).toBeVisible()
     const resumedSession = await readStoredSession(guest)
@@ -215,7 +215,7 @@ test('iPhone WebKit completes create, join, start, disconnect, resume, and refre
     expect(hostFrames.join('').includes(resumedSession.resumeToken)).toBe(false)
 
     await guest.reload()
-    await expect(guest).toHaveURL(/\/flying-chess\/online\.html$/)
+    await expect(guest).toHaveURL(/\/online\.html$/)
     await expect(guest.getByText('房间服务已连接')).toBeVisible()
     await expect(guest.getByTestId('predict-high')).toBeVisible()
     await expect(guest.getByTestId('mode-classic')).toHaveCount(0)
@@ -259,7 +259,7 @@ test('iPhone WebKit shows an actionable incompatible-protocol error and never re
   })
 
   try {
-    await page.goto('/flying-chess/online.html')
+    await page.goto('/online.html')
     await expect(page.getByRole('alert')).toHaveText(
       '联机协议版本不兼容，请刷新页面或关闭后重新打开。'
     )

@@ -1,5 +1,12 @@
 # 飞行棋 Release Notes
 
+## v1.25.0 — 主站域名切换至 `ludo.spanking.cn.mt`（2026-12-21）
+
+- **主站独立域名与根路径迁移**：新增 `public/CNAME` 指向 `ludo.spanking.cn.mt`，`vite.config.ts`、PWA `manifest.webmanifest` 与免费社区包目录 `public/community/index.json` 路径统一由 `/flying-chess/` 切换为根路径 `/`。
+- **OAuth、统计、邀请与外链同步**：更新 `AuthModal.vue` 生产 OAuth 回调地址、`gameTelemetry.ts` Umami 默认允许域名、`inviteLinks.ts` 招募/邀请地址、论坛外链（`spanking.cn.mt`）与 10 种语言对应词条，以及房间服 `ALLOWED_ORIGINS` 模板与 E2E/诊断脚本路径。
+
+---
+
 ## v1.24.1 — 联机房间服域名切换至 `rooms.spanking.cn.mt`（2026-12-16）
 
 - **联机房间服切换**：将生产与默认联机 WebSocket 地址由 `wss://rooms.atang-sp.run.place` 切换至 `wss://rooms.spanking.cn.mt`，并在 GitHub Pages 部署工作流中支持通过 `VITE_ROOM_SERVER_URL` 仓库变量覆盖，便于后续平滑迁移至独立商业域名。

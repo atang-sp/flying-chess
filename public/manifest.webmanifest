@@ -2,12 +2,12 @@
   "name": "飞行棋游戏",
   "short_name": "飞行棋",
   "description": "一个有趣的飞行棋游戏，支持多人游戏和陷阱设置",
-  "start_url": "/flying-chess/",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "lang": "zh-CN",
-  "scope": "/flying-chess/",
+  "scope": "/",
   "icons": [
     {
       "src": "pwa-192x192.png",

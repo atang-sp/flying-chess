@@ -98,7 +98,7 @@ Switch languages at any time using the language selector on the introductory scr
       "zh-CN": ["破冰局", "轻度", "多人"]
     },
     "rating": 4.8,
-    "packUrl": "/flying-chess/community/packs/icebreaker-plus.json"
+    "packUrl": "/community/packs/icebreaker-plus.json"
   }
   ```
 
@@ -133,7 +133,7 @@ npm install
 npm run dev
 
 # 4. Open in browser
-# Visit http://localhost:5173/flying-chess/
+# Visit http://localhost:5173/
 ```
 
 ### Verification & Testing

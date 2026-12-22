@@ -271,7 +271,7 @@ export async function collectProductionDiagnosticSources({
     ]),
     roomHealth: httpCommand(`${ROOM_SERVER_INTERNAL_ORIGIN}/health`),
     roomReady: httpCommand(`${ROOM_SERVER_INTERNAL_ORIGIN}/ready`),
-    discourseHealth: httpCommand('https://atang-sp.run.place/srv/status'),
+    discourseHealth: httpCommand('https://spanking.cn.mt/srv/status'),
     pendingMigrations: command('docker', [
       'exec',
       'app',

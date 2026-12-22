@@ -53,7 +53,7 @@ test('扫码受邀页突出加入动作，并允许两名玩家确认后开局',
   const guest = await guestContext.newPage()
 
   try {
-    await host.goto('/flying-chess/online.html')
+    await host.goto('/online.html')
     await expect(host.getByText(/规则集 party_v3/)).toBeVisible()
     await host.getByTestId('nickname').fill('主持人')
     await host.getByTestId('create-room').click()
@@ -70,7 +70,7 @@ test('扫码受邀页突出加入动作，并允许两名玩家确认后开局',
       new RegExp(`^${packageJson.version}(?:-dev)?$`)
     )
 
-    await guest.goto('/flying-chess/online.html')
+    await guest.goto('/online.html')
     await guest.evaluate(() => {
       sessionStorage.setItem(
         'flying-chess-online-session-v1',
@@ -138,7 +138,7 @@ test('应用内浏览器把加入房间放在建房之前', async ({ browser }, 
   const page = await context.newPage()
 
   try {
-    await page.goto('/flying-chess/online.html')
+    await page.goto('/online.html')
     await expect(page.getByRole('heading', { name: '加入房间', exact: true })).toBeVisible()
     const joinBox = await page.getByTestId('join-room').boundingBox()
     const createBox = await page.getByTestId('create-room').boundingBox()
@@ -161,18 +161,18 @@ test('两套浏览器通过房间服务器完成建房、加入、刷新重连�
   const playerThree = await guestContext.newPage()
 
   try {
-    await host.goto('/flying-chess/online.html')
+    await host.goto('/online.html')
     await host.getByTestId('nickname').fill('主持人')
     await host.getByTestId('create-room').click()
     const roomCode = (await host.getByTestId('room-code').textContent())?.trim()
     expect(roomCode).toMatch(/^[A-Z2-9]{6}$/)
 
-    await playerTwo.goto(`/flying-chess/online.html?room=${roomCode}`)
+    await playerTwo.goto(`/online.html?room=${roomCode}`)
     await playerTwo.getByTestId('nickname').fill('玩家二')
     await playerTwo.getByTestId('color').selectOption('#4ecdc4')
     await playerTwo.getByTestId('join-room').click()
 
-    await playerThree.goto(`/flying-chess/online.html?room=${roomCode}`)
+    await playerThree.goto(`/online.html?room=${roomCode}`)
     await playerThree.getByTestId('nickname').fill('玩家三')
     await playerThree.getByTestId('color').selectOption('#45b7d1')
     await playerThree.getByTestId('join-room').click()
@@ -226,13 +226,13 @@ test('主持人断线后明确通知接任玩家，并说明双人局保留离�
   const guest = await guestContext.newPage()
 
   try {
-    await host.goto('/flying-chess/online.html')
+    await host.goto('/online.html')
     await host.getByTestId('nickname').fill('主持人')
     await host.getByTestId('create-room').click()
     const roomCode = (await host.getByTestId('room-code').textContent())?.trim()
     expect(roomCode).toMatch(/^[A-Z2-9]{6}$/)
 
-    await guest.goto(`/flying-chess/online.html?room=${roomCode}`)
+    await guest.goto(`/online.html?room=${roomCode}`)
     await guest.getByTestId('nickname').fill('接任玩家')
     await guest.getByTestId('join-room').click()
     await Promise.all([host, guest].map(page => page.getByTestId('confirm-settings').click()))

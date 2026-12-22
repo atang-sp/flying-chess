@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:4174/flying-chess/'
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:4174/'
 
 const DEFAULT_BODY_PARTS = ['屁股', '后背', '大腿', '臀缝', '手心']
 

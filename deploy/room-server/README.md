@@ -1,6 +1,6 @@
 # 联机升温局房间服务部署
 
-生产拓扑：GitHub Pages 前端连接 `wss://rooms.atang-sp.run.place`；Discourse 容器内的 Nginx 终止 TLS，并反代到 Docker 网桥 `172.17.0.1:8787`。房间容器使用 host 网络并只监听该网桥地址，避免 Docker 发布端口在同机容器间被防火墙阻断，也不会把 `8787` 暴露到公网。房间服务不写磁盘，容器限制为 128 MiB 内存、1 CPU、只读根文件系统。
+生产拓扑：GitHub Pages 自定义域名前端 `https://ludo.spanking.cn.mt/` 连接 `wss://rooms.spanking.cn.mt`；Discourse 容器内的 Nginx 终止 TLS，并反代到 Docker 网桥 `172.17.0.1:8787`。房间容器使用 host 网络并只监听该网桥地址，避免 Docker 发布端口在同机容器间被防火墙阻断，也不会把 `8787` 暴露到公网。房间服务不写磁盘，容器限制为 128 MiB 内存、1 CPU、只读根文件系统。
 
 完整协议、health/readiness、drain blocker、metrics、smoke、发布和回滚合同见
 [`ONLINE_OPERABILITY.md`](https://github.com/atang-sp/flying-chess/blob/2a8aec7/docs/ONLINE_OPERABILITY.md)。本文件只记录生产操作形状；仓库变更本身不代表生产已经部署，必须以目标版本的发布核验为准。
@@ -37,7 +37,7 @@ ROOM_METRICS_TOKEN=<root-only internal metrics token>
 
 ```dotenv
 ACHIEVEMENT_CLAIM_SECRET=<与 Discourse 插件相同的至少 32 字节随机密钥>
-ACHIEVEMENT_CLAIM_URL=https://atang-sp.run.place/where-is-my-friends/flying-chess
+ACHIEVEMENT_CLAIM_URL=https://spanking.cn.mt/where-is-my-friends/flying-chess
 ```
 
 成就两项缺一时服务拒绝启动；轮换密钥会令尚未认领的旧凭证失效。不得在环境文件中保存房间码、昵称、玩法设置或消息内容。认领凭证只放在 URL fragment 中，不会随论坛页面请求进入 HTTP access log。
@@ -66,16 +66,16 @@ systemctl enable --now flying-chess-room.service flying-chess-room-health.timer
 
 ## Discourse 反代与证书
 
-先备份 `/var/discourse/containers/app.yml`，再把 `rooms.atang-sp.run.place` 加到
+先备份 `/var/discourse/containers/app.yml`，再把 `rooms.spanking.cn.mt` 加到
 `DISCOURSE_HOSTNAME_ALIASES`，并在 `run:` 中将
 `deploy/room-server/rooms.nginx.conf` 的内容写到 `/etc/nginx/conf.d/rooms.conf`。该配置明确拒绝公网 metrics。执行 `/var/discourse/launcher rebuild app` 后，Let's Encrypt 会签发包含主域与房间子域的同一证书。
 
 重建前必须创建 Discourse 数据备份及 SHA-256 校验，并记录原容器、配置和插件版本。重建后验证：
 
 ```bash
-curl --fail https://atang-sp.run.place/srv/status
-curl --fail https://rooms.atang-sp.run.place/health
-curl --fail https://rooms.atang-sp.run.place/ready
+curl --fail https://spanking.cn.mt/srv/status
+curl --fail https://rooms.spanking.cn.mt/health
+curl --fail https://rooms.spanking.cn.mt/ready
 systemctl is-active flying-chess-room.service
 systemctl is-active flying-chess-room-health.timer
 docker inspect --format '{{.State.Health.Status}} {{.HostConfig.Memory}}' flying-chess-room
@@ -97,11 +97,11 @@ health 中的 `version`、`buildSha` 和 `protocolVersion` 必须与同一发布
 
 ```bash
 node scripts/room-server-release-smoke.mjs \
-  --health-url https://rooms.atang-sp.run.place/health \
-  --ws-url wss://rooms.atang-sp.run.place \
+  --health-url https://rooms.spanking.cn.mt/health \
+  --ws-url wss://rooms.spanking.cn.mt \
   --expected-server-version 1.18.0 \
   --expected-protocol-version 1 \
-  --origin https://atang-sp.github.io \
+  --origin https://ludo.spanking.cn.mt \
   --timeout-ms 5000
 ```
 

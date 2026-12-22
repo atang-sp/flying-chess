@@ -42,7 +42,7 @@
       "it": ["Rompighiaccio", "Leggero", "Multigiocatore"]
     },
     "rating": 4.8,
-    "packUrl": "/flying-chess/community/packs/icebreaker-plus.json"
+    "packUrl": "/community/packs/icebreaker-plus.json"
   },
   {
     "schemaVersion": 1,
@@ -87,7 +87,7 @@
       "it": ["Coppie", "Finale", "Delicato"]
     },
     "rating": 4.6,
-    "packUrl": "/flying-chess/community/packs/couple-finale.json"
+    "packUrl": "/community/packs/couple-finale.json"
   },
   {
     "schemaVersion": 1,
@@ -132,6 +132,6 @@
       "it": ["Hardcore", "Intenso", "Vecchi amici"]
     },
     "rating": 4.7,
-    "packUrl": "/flying-chess/community/packs/hardcore-fate.json"
+    "packUrl": "/community/packs/hardcore-fate.json"
   }
 ]

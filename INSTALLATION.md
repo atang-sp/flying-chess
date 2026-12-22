@@ -57,7 +57,7 @@ npm install primeicons@^7.0.0
 
 **解决方案**：
 
-1. 确保访问完整路径：`http://localhost:5173/flying-chess/`
+1. 确认访问地址：`http://localhost:5173/`（根路径部署）
 2. 检查项目根目录是否有 `index.html` 文件
 3. 如果缺少，项目会自动创建
 
@@ -90,12 +90,12 @@ npm run dev -- --port 3000
 
    ```
    VITE v6.x.x ready in xxx ms
-   ➜ Local:   http://localhost:5173/flying-chess/
-   ➜ Network: http://192.168.x.x:5173/flying-chess/
+   ➜ Local:   http://localhost:5173/
+   ➜ Network: http://192.168.x.x:5173/
    ```
 
 3. **访问游戏**：
-   打开浏览器访问 `http://localhost:5173/flying-chess/`
+   打开浏览器访问 `http://localhost:5173/`
 
 4. **成功构建**：
    ```bash
@@ -165,6 +165,6 @@ npm install
 npm run dev
 ```
 
-然后访问：`http://localhost:5173/flying-chess/`
+然后访问：`http://localhost:5173/`
 
 享受游戏！🎲✨

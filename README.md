@@ -127,7 +127,7 @@
 - v1.8.0 在用户真实选择或切换本局玩法后增加 `mode_selected` 和
   `mode_switched`；所有生命周期事件区分 `mode_id`（`classic`/`party`）与
   `ruleset_version`（`classic_v1`/`party_v3`）。
-- Umami 保留标准匿名页面和会话元数据；跟踪器限制域名为 `atang-sp.github.io`，尊重
+- Umami 保留标准匿名页面和会话元数据；跟踪器限制域名为 `ludo.spanking.cn.mt`，尊重
   Do Not Track，并排除 URL 查询参数与 Hash。
 - 统计基线从 v1.7.4 成功部署后开始，历史游戏不会补算。
 - 广告拦截、Do Not Track、离线、关闭或刷新页面、脚本加载失败和换设备都会造成少算。
@@ -157,7 +157,7 @@ npm install
 npm run dev
 
 # 4. 访问应用
-# 打开浏览器访问: http://localhost:5173/flying-chess/
+# 打开浏览器访问: http://localhost:5173/
 ```
 
 ### 构建与部署
@@ -176,7 +176,7 @@ npm run preview
 ### 常见问题
 
 **Q: 访问 localhost:5173 出现 404 错误？**
-A: 请确保访问完整路径：`http://localhost:5173/flying-chess/`
+A: 请确认访问 `http://localhost:5173/`；应用已改为根路径部署，不再带 `/flying-chess/` 前缀。
 
 **Q: 安装依赖时出现 PrimeVue 相关错误？**
 A: 确保安装了所有必需的依赖：
@@ -190,16 +190,17 @@ npm install primevue primeicons
 
 ## 🚀 部署
 
+- **生产站点**：`https://ludo.spanking.cn.mt/`（GitHub Pages 自定义域名，根路径部署）
 - **GitHub Pages**：支持自动/手动部署，详见 `deploy.sh` 和 `.github/workflows/deploy.yml`
 - **联机升温局**：从首页显式进入；2–8 名玩家通过各自手机连接
-  `wss://rooms.atang-sp.run.place`。公共棋盘由服务器权威同步，预测、惩罚选择、投票、
+  `wss://rooms.spanking.cn.mt`。公共棋盘由服务器权威同步，预测、惩罚选择、投票、
   猜拳和小游戏答案按玩家投影。刷新或短暂断网会自动恢复原席位，主持人只能在 90 秒保护期后、
   新回合安全节点移除离场玩家。
 - **房间服务**：构建、128 MiB 容量限制、Discourse Nginx/WSS 反代、监控和回滚步骤见
   `deploy/room-server/README.md`。协议版本、health/readiness、graceful drain、私有指标与
   release smoke 合同见 [ONLINE_OPERABILITY.md](https://github.com/atang-sp/flying-chess/blob/2a8aec7/docs/ONLINE_OPERABILITY.md)。房间只在内存中保存，最长 2 小时；服务重启会结束房间。
 - **Umami Cloud**：生产网站名为 `flying-chess-production`，域名为
-  `atang-sp.github.io`；Replays、Heatmaps、Performance 与公开 Share URL 必须保持关闭。
+  `ludo.spanking.cn.mt`；Replays、Heatmaps、Performance 与公开 Share URL 必须保持关闭。
 - **Vercel/Netlify**：直接连接仓库，构建命令 `npm run build`，输出目录 `dist`
 - **自定义服务器**：将 `dist` 目录部署到任意静态服务器
 

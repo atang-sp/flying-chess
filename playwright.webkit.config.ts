@@ -17,7 +17,7 @@ export default defineConfig({
   webServer: [
     {
       command: `VITE_APP_VERSION=${packageVersion} VITE_ROOM_SERVER_URL=ws://127.0.0.1:8788 npm run dev -- --host 127.0.0.1 --port 4176`,
-      url: 'http://127.0.0.1:4176/flying-chess/',
+      url: 'http://127.0.0.1:4176/',
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },

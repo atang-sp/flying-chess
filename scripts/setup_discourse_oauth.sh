@@ -44,8 +44,8 @@ else
   puts \"Client Secret: #{app.secret}\"
   puts ''
   puts '==> 将以上信息填入 Supabase Dashboard 的 Custom OAuth2 Provider 配置中：'
-  puts \"Authorization URL: https://atang-sp.run.place/oauth/authorize\"
-  puts \"Token URL:         https://atang-sp.run.place/oauth/token\"
-  puts \"User Info URL:     https://atang-sp.run.place/auth/discourse/callback\"
+  puts \"Authorization URL: https://spanking.cn.mt/oauth/authorize\"
+  puts \"Token URL:         https://spanking.cn.mt/oauth/token\"
+  puts \"User Info URL:     https://spanking.cn.mt/auth/discourse/callback\"
 end
 "

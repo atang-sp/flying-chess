@@ -10,9 +10,9 @@
 
 开始现场验收前必须同时满足：
 
-- `rooms.atang-sp.run.place` 的权威 DNS 已生效；
+- `rooms.spanking.cn.mt` 的权威 DNS 已生效；
 - 公网证书 SAN 同时包含主域和房间子域；
-- 公网 `https://rooms.atang-sp.run.place/health` 与真实 `wss://rooms.atang-sp.run.place` 建房、加入、断线重连冒烟通过；
+- 公网 `https://rooms.spanking.cn.mt/health` 与真实 `wss://rooms.spanking.cn.mt` 建房、加入、断线重连冒烟通过；
 - Discourse 主站健康，部署期间内核 OOM 为 0；
 - 20 房间、160 连接压测测量全部房间客户端收到状态的延迟，P95 小于 500ms，房间服务 RSS 小于 128MiB；
 - 日志与验收材料均不包含房间码、昵称、玩法设置、消息正文或惩罚内容。

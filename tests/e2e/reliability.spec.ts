@@ -40,7 +40,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function enterDefaultSettings(page: Page) {
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.locator('.start-btn').click()
   await expect(page.getByRole('heading', { name: '游戏设置' })).toBeVisible()
 }
@@ -55,7 +55,7 @@ async function startDefaultGame(page: Page) {
 }
 
 async function startPartyGame(page: Page) {
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.getByTestId('mode-party').click()
   await page.getByTestId('quick-start-game').click()
   await expect(page.getByTestId('party-status')).toBeVisible()
@@ -260,7 +260,7 @@ test('development startup does not register a missing production service worker'
     }
   })
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.waitForLoadState('networkidle')
 
   expect(serviceWorkerErrors).toEqual([])
@@ -299,7 +299,7 @@ test('Party heat meter is Party-only and reacts to the shared Momentum state', a
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await expect(page.getByRole('region', { name: 'Party 全局热度' })).toHaveCount(0)
   await startPartyGame(page)
 
@@ -343,7 +343,7 @@ test('native WebRTC pairs two phone controllers without cloud signalling', async
   test.skip(testInfo.project.name !== 'desktop-chrome')
   test.setTimeout(60_000)
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.getByTestId('mode-party').click()
   await page.getByTestId('advanced-settings-toggle').click()
   await page.getByRole('button', { name: /同场手机手柄/ }).click()
@@ -372,7 +372,7 @@ test('native WebRTC pairs two phone controllers without cloud signalling', async
 
     const controllerPage = await context.newPage()
     controllers.push(controllerPage)
-    await controllerPage.goto('/flying-chess/controller.html')
+    await controllerPage.goto('/controller.html')
     await controllerPage.getByTestId('lan-pairing-offer-input').fill(offer)
     await controllerPage.getByRole('button', { name: '生成配对应答' }).click()
     const answerField = controllerPage.getByTestId('lan-pairing-answer')
@@ -439,7 +439,7 @@ test('party mode preserves the classic custom configuration while running and af
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.evaluate(() => {
     const debugWindow = window as typeof window & {
       gameState: {
@@ -932,7 +932,7 @@ test('custom victory settlement persists and renders a loser gradient', async ({
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.getByTestId('mode-party').click()
   await page.getByTestId('advanced-settings-toggle').click()
   await expect(page.getByRole('heading', { name: '终局奖惩' })).toBeVisible()
@@ -1264,7 +1264,7 @@ test('community catalog one-click load and Party Studio custom theme stay opt-in
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await expect(page.getByRole('heading', { name: '终局奖惩' })).toBeHidden()
   await page.getByTestId('mode-party').click()
 
@@ -1323,7 +1323,7 @@ test('local progress panel renders achievements and shame wall without network i
       })
     )
   })
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.getByTestId('my-achievements').click()
   await expect(page.getByTestId('achievements-dialog')).toBeVisible()
   const panel = page.locator('.progress-panel')
@@ -1356,7 +1356,7 @@ test('party victory renders a local-only non-sensitive highlight card', async ({
 test('party play again preserves the selected scene configuration', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.getByTestId('mode-party').click()
   await page.locator('.scene-options > summary').click()
   await page.getByRole('button', { name: /初见破冰/ }).click()
@@ -1548,7 +1548,7 @@ test('tracks the anonymous completed-game lifecycle and play again in order', as
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.locator('.name-input').first().fill('机密玩家姓名')
   await page.locator('.start-btn').click()
   await page.locator('.page-actions .btn-primary').click()
@@ -1680,7 +1680,7 @@ test('telemetry transport failures do not block setup, play, dice, or completion
   const pageErrors: string[] = []
   page.on('pageerror', error => pageErrors.push(error.message))
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.evaluate(() => {
     const telemetryWindow = window as typeof window & {
       __GAME_TELEMETRY_FAILURE__: 'throw'
@@ -1716,7 +1716,7 @@ test('auto guide setting toggles once and persists the selected value', async ({
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.getByTitle('引导设置').click()
   const autoGuide = page.getByRole('checkbox', { name: '自动显示引导' })
   await expect(autoGuide).not.toBeChecked()
@@ -1732,7 +1732,7 @@ test('auto guide setting toggles once and persists the selected value', async ({
 test('desktop app fills the viewport width', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
 
   const viewportWidth = await page.evaluate(() => window.innerWidth)
   const appWidth = await page
@@ -1745,7 +1745,7 @@ test('desktop app fills the viewport width', async ({ page }, testInfo) => {
 test('mobile page has no horizontal overflow', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
 
   const dimensions = await page.evaluate(() => ({
     viewportWidth: window.innerWidth,
@@ -1758,7 +1758,7 @@ test('mobile page has no horizontal overflow', async ({ page }, testInfo) => {
 test('mobile game board page has no horizontal overflow', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
 
   // 1. 点击开始游戏进入设置页
   await page.locator('.start-btn').click()
@@ -1925,7 +1925,7 @@ test('100 total cells updates the generated board without falling back to 40', a
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.locator('.start-btn').click()
 
   const totalCellsInput = page.locator('.config-item', { hasText: '总格子数' }).locator('input')
@@ -2061,7 +2061,7 @@ test('invalid custom traps cannot proceed to punishment generation', async ({ pa
 test('built-in party scenes preserve a configured 100-cell board', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.locator('.start-btn').click()
   const totalCellsInput = page.locator('.config-item', { hasText: '总格子数' }).locator('input')
   await totalCellsInput.fill('100')
@@ -2091,7 +2091,7 @@ test('built-in party scenes preserve a configured 100-cell board', async ({ page
 test('automatic board distribution reserves start and finish', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.locator('.start-btn').click()
   const totalCellsInput = page.locator('.config-item', { hasText: '总格子数' }).locator('input')
   await totalCellsInput.fill('100')
@@ -2129,7 +2129,7 @@ test('automatic board distribution reserves start and finish', async ({ page }, 
 test('default board reports no unassigned effect cells', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.locator('.start-btn').click()
 
   await expect(page.getByText('剩余可用格子：0 格')).toBeVisible()
@@ -2138,7 +2138,7 @@ test('default board reports no unassigned effect cells', async ({ page }, testIn
 test('升温局开局前拒绝暖场阶段无法生成的惩罚配置', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.evaluate(() => {
     const debugWindow = window as typeof window & {
       gameState: {
@@ -2175,7 +2175,7 @@ test('movement watchdog preserves a turn while a trap overlay is active', async 
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   const states = await page.evaluate(() => {
     const debugWindow = window as typeof window & {
       gameState: { gameStatus: string }
@@ -2227,7 +2227,7 @@ test('dynamic punishment resolves its target and external count before confirmat
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.evaluate(() => {
     const debugWindow = window as typeof window & {
       gameState: {
@@ -2328,7 +2328,7 @@ test('rest effect consumes the affected player next turn without a dice roll', a
   test.skip(testInfo.project.name !== 'desktop-chrome')
   test.setTimeout(45_000)
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.evaluate(() => {
     const debugWindow = window as typeof window & {
       gameState: {
@@ -2462,7 +2462,7 @@ test('a forced overlay can pause, resume, and end the local session safely', asy
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await page.evaluate(() => {
     const debugWindow = window as typeof window & {
       gameState: {
@@ -2566,7 +2566,7 @@ test('a forced overlay can pause, resume, and end the local session safely', asy
 test('clear local game data removes every persisted game key', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   const storageKeys = [
     'ludo_game_config',
     'ludo_player_settings',
@@ -2592,7 +2592,7 @@ test('clear local game data removes every persisted game key', async ({ page }, 
 test('invalid import leaves existing local data unchanged', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-chrome')
 
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   const existingData = {
     ludo_game_config: 'existing-config',
     ludo_player_settings: 'existing-players',
@@ -2653,7 +2653,7 @@ test('invalid legacy board cache does not break startup', async ({ page }, testI
     )
   })
 
-  await migrationPage.goto('/flying-chess/')
+  await migrationPage.goto('/')
   await expect(migrationPage.locator('.start-btn')).toBeVisible()
   const boardState = await migrationPage.evaluate(() => {
     const gameState = (
@@ -2712,7 +2712,7 @@ test('未完成对局使用应用内恢复卡片，放弃后保留 7 天并可�
   const readStorage = (key: string) => page.evaluate(name => localStorage.getItem(name), key)
 
   try {
-    await page.goto('/flying-chess/')
+    await page.goto('/')
     await page.getByTestId('mode-party').click()
     await page.getByTestId('quick-start-game').click()
     await expect(page.getByTestId('party-status')).toBeVisible()
@@ -2749,7 +2749,7 @@ test('同场传手机模式在每回合前交接，并可在局内关闭提醒',
   await page.addInitScript(() => {
     localStorage.setItem('flying-chess-pass-device-v1', '1')
   })
-  await page.goto('/flying-chess/')
+  await page.goto('/')
   await expect(page.getByTestId('pass-device-toggle')).toBeChecked()
 
   await page.getByTestId('mode-party').click()

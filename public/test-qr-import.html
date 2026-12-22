@@ -97,10 +97,10 @@
 
     <script type="module">
       // 导入必要的模块
-      import QrScanner from '/flying-chess/node_modules/qr-scanner/qr-scanner.min.js'
+      import QrScanner from '/node_modules/qr-scanner/qr-scanner.min.js'
 
       // 配置 worker 路径
-      QrScanner.WORKER_PATH = '/flying-chess/node_modules/qr-scanner/qr-scanner-worker.min.js'
+      QrScanner.WORKER_PATH = '/node_modules/qr-scanner/qr-scanner-worker.min.js'
 
       // 暴露到全局作用域
       window.QrScanner = QrScanner
@@ -133,7 +133,7 @@
           }
 
           // 动态导入 qrcode 库
-          const QRCode = await import('/flying-chess/node_modules/qrcode/lib/browser.js')
+          const QRCode = await import('/node_modules/qrcode/lib/browser.js')
 
           // 生成二维码
           const qrDataURL = await QRCode.default.toDataURL(JSON.stringify(testConfig), {
