@@ -62,6 +62,7 @@ export const TELEMETRY_EVENTS = [
   'solo_demo',
   'sponsor_impression',
   'sponsor_click',
+  'external_link_click',
 ] as const
 
 export type TelemetryEventName = (typeof TELEMETRY_EVENTS)[number]

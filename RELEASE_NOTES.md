@@ -1,5 +1,12 @@
 # 飞行棋 Release Notes
 
+## v1.25.1 — 品牌统一为「窈歌飞行棋 / Yaoge Ludo」并接入小说站入口（2026-12-22）
+
+- **统一品牌命名**：主标题、新手引导、手柄标题、高光海报水印、HTML `<title>` 与 PWA 安装名统一升级为 **窈歌飞行棋**（日文为 **窈歌飛行棋**，其余 8 种语言为 **Yaoge Ludo**），副标题保留玩法说明。
+- **矩阵导流入口**：首页底部开发者卡片在论坛地址（`spanking.cn.mt`）旁新增小说站链接（`https://novel-mvp.vercel.app`），响应式换行适配移动端，并新增 `external_link_click` 匿名点击事件统计（`forum` / `novel` / `x`）。
+
+---
+
 ## v1.25.0 — 主站域名切换至 `ludo.spanking.cn.mt`（2026-12-21）
 
 - **主站独立域名与根路径迁移**：新增 `public/CNAME` 指向 `ludo.spanking.cn.mt`，`vite.config.ts`、PWA `manifest.webmanifest` 与免费社区包目录 `public/community/index.json` 路径统一由 `/flying-chess/` 切换为根路径 `/`。

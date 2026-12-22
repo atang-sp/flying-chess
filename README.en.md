@@ -1,4 +1,4 @@
-# 🎲 Ludo Punishment Game
+# 🎲 Yaoge Ludo
 
 [English](README.en.md) | [中文文档](README.md)
 
