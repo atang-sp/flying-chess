@@ -53,6 +53,15 @@ describe('createGameTelemetry', () => {
     expect(adapter.events[1].data.outcome).toBe('config_import')
   })
 
+  it('tracks external_link_click events with target metadata', () => {
+    const adapter = new MemoryTelemetryAdapter()
+    const telemetry = createGameTelemetry({ adapter })
+
+    telemetry.trackEvent('external_link_click', { target: 'novel' })
+
+    expect(adapter.events).toEqual([{ name: 'external_link_click', data: { target: 'novel' } }])
+  })
+
   it.each([
     [0, 'lt_10m'],
     [599_999, 'lt_10m'],

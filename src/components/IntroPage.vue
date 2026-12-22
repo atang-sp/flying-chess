@@ -887,25 +887,41 @@
           <div class="dev-avatar"><Code2 :size="28" /></div>
           <div class="dev-details">
             <span class="dev-name">{{ $t('developer') }}</span>
-            <!-- 论坛宣传链接 -->
-            <a
-              href="https://spanking.cn.mt"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="dev-link"
-            >
-              <span class="dev-id">{{ $t('forum_link') }}</span>
-              <ExternalLink :size="14" class="link-icon" />
-            </a>
-            <a
-              href="https://x.com/sp_with_py"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="dev-link"
-            >
-              <span class="dev-id">@sp_with_py</span>
-              <ExternalLink :size="14" class="link-icon" />
-            </a>
+            <div class="dev-links">
+              <!-- 论坛宣传链接 -->
+              <a
+                href="https://spanking.cn.mt"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="dev-link"
+                @click="gameTelemetry.trackEvent('external_link_click', { target: 'forum' })"
+              >
+                <span class="dev-id">{{ $t('forum_link') }}</span>
+                <ExternalLink :size="14" class="link-icon" />
+              </a>
+              <!-- 小说站链接 -->
+              <a
+                href="https://novel-mvp.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="dev-link"
+                data-testid="novel-site-link"
+                @click="gameTelemetry.trackEvent('external_link_click', { target: 'novel' })"
+              >
+                <span class="dev-id">{{ $t('novel_link') }}</span>
+                <ExternalLink :size="14" class="link-icon" />
+              </a>
+              <a
+                href="https://x.com/sp_with_py"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="dev-link"
+                @click="gameTelemetry.trackEvent('external_link_click', { target: 'x' })"
+              >
+                <span class="dev-id">@sp_with_py</span>
+                <ExternalLink :size="14" class="link-icon" />
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -1305,6 +1321,13 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .dev-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
   }
 
   .dev-name {

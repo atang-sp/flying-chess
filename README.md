@@ -1,4 +1,4 @@
-# 🎲 惩罚飞行棋（Ludo Punishment Game）
+# 🎲 窈歌飞行棋（Yaoge Ludo）
 
 [English](README.en.md) | [中文文档](README.md)
 

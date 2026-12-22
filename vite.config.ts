@@ -29,9 +29,9 @@ export default defineConfig(async ({ command, mode }) => {
       },
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       manifest: {
-        name: '飞行棋游戏',
-        short_name: '飞行棋',
-        description: '一个有趣的飞行棋游戏，支持多人游戏和陷阱设置',
+        name: '窈歌飞行棋',
+        short_name: '窈歌飞行棋',
+        description: '窈歌飞行棋：环形棋盘、自定义惩罚、多人同屏与联机升温局',
         theme_color: '#ffffff',
         background_color: '#ffffff',
         display: 'standalone',
